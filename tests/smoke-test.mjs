@@ -262,3 +262,78 @@ test("admin panel password setup and change enforce a 12-character minimum", asy
   assert.ok(source.includes("newPwd.length < 12"));
   assert.equal((source.match(/minlength="12"/g) || []).length, 2);
 });
+
+
+test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrated", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function cfTokenBytesToBase64(");
+  const end = source.indexOf("const je={", start);
+  assert.ok(start >= 0 && end > start, "Cloudflare token encryption helpers must exist");
+  const sandbox = {
+    crypto: webcrypto,
+    Ne: new TextEncoder(),
+    TextEncoder,
+    TextDecoder,
+    atob,
+    btoa
+  };
+  const helpers = vm.runInNewContext(
+    source.slice(start, end) + ";({ encryptCloudflareToken, decryptCloudflareToken, getCloudflareToken, saveCloudflareToken })",
+    sandbox
+  );
+
+  function createDb(seed = {}) {
+    const values = new Map(Object.entries(seed));
+    const db = {
+      prepare(sql) {
+        return {
+          sql,
+          bind(...args) { return { sql, args }; },
+          async first() {
+            const match = sql.match(/key = '([^']+)'/);
+            return match && values.has(match[1]) ? { value: values.get(match[1]) } : null;
+          }
+        };
+      },
+      async batch(statements) {
+        for (const statement of statements) {
+          const insert = statement.sql.match(/INSERT OR REPLACE INTO settings \(key, value\) VALUES \('([^']+)'/);
+          const remove = statement.sql.match(/DELETE FROM settings WHERE key = '([^']+)'/);
+          if (insert) values.set(insert[1], statement.args[0]);
+          if (remove) values.delete(remove[1]);
+        }
+        return [];
+      }
+    };
+    return { db, values };
+  }
+
+  const secret = "a-long-loader-password-for-token-encryption";
+  const token = "cf_test_token_value_123";
+  const fresh = createDb();
+  const env = { DB: fresh.db, LOADER_PASSWORD: secret };
+  await helpers.saveCloudflareToken(env, token);
+  assert.equal(fresh.values.has("cf_token"), false, "plaintext token must never remain in D1");
+  assert.ok(fresh.values.has("cf_token_enc"), "encrypted token must be stored");
+  const encrypted = fresh.values.get("cf_token_enc");
+  assert.match(encrypted, /^v1\./);
+  assert.equal(await helpers.getCloudflareToken(env), token);
+  assert.notEqual(await helpers.encryptCloudflareToken(env, token), encrypted, "AES-GCM must use a fresh IV");
+  await assert.rejects(
+    helpers.decryptCloudflareToken({ ...env, LOADER_PASSWORD: "a-different-encryption-secret" }, encrypted)
+  );
+  const tampered = encrypted.slice(0, -1) + (encrypted.endsWith("A") ? "B" : "A");
+  await assert.rejects(helpers.decryptCloudflareToken(env, tampered));
+
+  const legacy = createDb({ cf_token: token });
+  assert.equal(await helpers.getCloudflareToken({ DB: legacy.db, LOADER_PASSWORD: secret }), token);
+  assert.equal(legacy.values.has("cf_token"), false, "legacy plaintext token must be deleted after migration");
+  assert.ok(legacy.values.has("cf_token_enc"));
+
+  const runtime = createDb({ cf_token: "legacy", cf_token_enc: "old" });
+  const runtimeEnv = { DB: runtime.db, LOADER_PASSWORD: secret, CF_API_TOKEN: token };
+  assert.equal(await helpers.getCloudflareToken(runtimeEnv), token, "runtime secret takes precedence");
+  await helpers.saveCloudflareToken(runtimeEnv, token);
+  assert.equal(runtime.values.has("cf_token"), false);
+  assert.equal(runtime.values.has("cf_token_enc"), false, "runtime secret must not be copied into D1");
+});
