@@ -12,7 +12,7 @@ assert.equal(base.hash, "", "Worker URL must not include a fragment.");
 const healthUrl = new URL("/healthz", base);
 const health = await fetch(healthUrl, { redirect: "manual", signal: AbortSignal.timeout(15000) });
 assert.equal(health.status, 200, `/healthz returned HTTP ${health.status}`);
-assert.match(health.headers.get("content-type") || "", /application\\/json/i);
+assert.match(health.headers.get("content-type") || "", /application\/json/i);
 const healthBody = await health.json();
 assert.equal(healthBody.ok, true, "/healthz did not report ok=true");
 
