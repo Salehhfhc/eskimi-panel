@@ -355,6 +355,8 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
   const runtime = createDb({ cf_token: "legacy", cf_token_enc: "old" });
   const runtimeEnv = { DB: runtime.db, LOADER_PASSWORD: secret, CF_API_TOKEN: token };
   assert.equal(await helpers.getCloudflareToken(runtimeEnv), token, "runtime secret takes precedence");
+  assert.equal(runtime.values.has("cf_token"), false, "obsolete plaintext D1 token is removed when runtime secret is authoritative");
+  assert.equal(runtime.values.has("cf_token_enc"), false, "obsolete encrypted D1 token is removed when runtime secret is authoritative");
   await helpers.saveCloudflareToken(runtimeEnv, token);
   assert.equal(runtime.values.has("cf_token"), false);
   assert.equal(runtime.values.has("cf_token_enc"), false, "runtime secret must not be copied into D1");
