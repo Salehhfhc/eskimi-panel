@@ -29,7 +29,11 @@ test("loader secret protects panel and validates a session cookie", async () => 
   assert.equal(missingSecret.status, 503);
 
   const locked = await worker.fetch(new Request("https://example.test/panel"), env, ctx);
-  assert.equal(locked.status, 200);\n  assert.match(await locked.text(), /loader-unlock/);\n\n  const lockedApi = await worker.fetch(new Request("https://example.test/api/private"), env, ctx);\n  assert.equal(lockedApi.status, 401);
+  assert.equal(locked.status, 200);
+  assert.match(await locked.text(), /loader-unlock/);
+
+  const lockedApi = await worker.fetch(new Request("https://example.test/api/private"), env, ctx);
+  assert.equal(lockedApi.status, 401);
 
   const form = new FormData();
   form.set("password", env.LOADER_PASSWORD);
