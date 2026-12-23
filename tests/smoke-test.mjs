@@ -50,7 +50,7 @@ test("loader secret protects panel and validates a session cookie", async () => 
   }), env, ctx);
   assert.equal(login.status, 302);
   const cookie = login.headers.get("set-cookie");
-  assert.match(cookie || "", /^eskimi_loader=\\d+\\.[a-f0-9]{32}\\.[a-f0-9]{64};/);
+  assert.match(cookie || "", /^eskimi_loader=\d+\.[a-f0-9]{32}\.[a-f0-9]{64};/);
   assert.match(cookie || "", /HttpOnly; Secure; SameSite=Lax; Max-Age=2592000/);
 
   const cookieValue = cookie.split(";")[0].split("=")[1];
@@ -186,7 +186,7 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
     Math
   });
   const token = await Zr(secret);
-  assert.match(token, /^\\d+\\.[a-f0-9]{32}\\.[a-f0-9]{64}$/);
+  assert.match(token, /^\d+\.[a-f0-9]{32}\.[a-f0-9]{64}$/);
   assert.equal(await eskimiVerifyLoaderSession(token, secret), true);
   assert.equal(await eskimiVerifyLoaderSession(token, "different-loader-password"), false);
 
