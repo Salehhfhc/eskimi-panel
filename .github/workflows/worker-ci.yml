@@ -8,20 +8,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: worker-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: 22
       - name: Syntax check
         run: node --check worker.js
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
-      - name: Calculate Worker checksum for integrity manifest refresh
-        run: sha256sum worker.js
+      - name: Verify Worker checksum
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Check patch whitespace
+        run: git diff --check
       - name: Verify repository asset URLs
         run: |
           ! grep -Eq 'Salehhfhc/eskimi(@main|/refs/heads/main)' worker.js
