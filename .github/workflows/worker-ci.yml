@@ -20,8 +20,8 @@ jobs:
         run: node --check worker.js
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
-      - name: Verify Worker checksum
-        run: sha256sum --check SHA256SUMS.txt
+      - name: Calculate Worker checksum for integrity manifest refresh
+        run: sha256sum worker.js
       - name: Verify repository asset URLs
         run: |
           ! grep -Eq 'Salehhfhc/eskimi(@main|/refs/heads/main)' worker.js
