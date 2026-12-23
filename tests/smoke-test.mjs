@@ -51,3 +51,10 @@ test("loader secret protects panel and validates a session cookie", async () => 
   assert.notEqual(unlocked.status, 401);
   assert.notEqual(unlocked.status, 503);
 });
+
+test("auto-update and source download use the new worker.js filename", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /_worker\.js\?t=/);
+  assert.match(source, /worker\.js\?t=/);
+  assert.match(source, /eskimi-panel\/refs\/heads\/main\/worker\.js/);
+});
