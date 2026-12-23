@@ -17,14 +17,15 @@ for (const asset of manifest.assets) {
     assert.ok(!/\bintegrity=/.test(tag), `Do not apply cross-origin SRI without CORS headers: ${asset.url}`);
   }
 
-  const response = await fetch(asset.url, { headers: { "User-Agent": "ESKIMI-CDN-integrity-check/1.0" } });
-  assert.ok(response.ok, `CDN fetch failed for ${asset.url}: HTTP ${response.status}`);
+  const fetchUrl = asset.source_url || asset.url;
+  const response = await fetch(fetchUrl, { headers: { "User-Agent": "ESKIMI-CDN-integrity-check/1.0" } });
+  assert.ok(response.ok, `CDN fetch failed for ${fetchUrl}: HTTP ${response.status}`);
   const body = Buffer.from(await response.arrayBuffer());
   const actual = `sha384-${createHash("sha384").update(body).digest("base64")}`;
   assert.equal(actual, asset.integrity, `CDN content changed for ${asset.url}`);
-  if (asset.cors) {
+  if (asset.source_cors ?? asset.cors) {
     const allowOrigin = response.headers.get("access-control-allow-origin");
     assert.ok(allowOrigin === "*" || allowOrigin, `CORS header missing for ${asset.url}`);
   }
-  console.log(`Verified ${asset.url} (${body.length} bytes, SRI ${asset.sri ? "enabled" : "not available"})`);
+  console.log(`Verified ${asset.url} from ${fetchUrl} (${body.length} bytes, SRI ${asset.sri ? "enabled" : "not available"})`);
 }
