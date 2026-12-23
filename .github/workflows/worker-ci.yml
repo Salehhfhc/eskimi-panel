@@ -29,6 +29,9 @@ jobs:
           git clone --depth 1 https://github.com/Salehhfhc/eskimi.git /tmp/eskimi-upstream
           cp tests/asset-mirror-check.mjs /tmp/asset-mirror-check.mjs
           cd /tmp/eskimi-upstream
+          mkdir -p assets/vendor third_party/licenses
+          curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
+          curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
           node /tmp/asset-mirror-check.mjs
       - name: Verify CDN integrity and SRI tags
         run: node scripts/verify-cdn-integrity.mjs
