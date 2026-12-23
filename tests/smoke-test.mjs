@@ -871,5 +871,7 @@ test("Loader rate limiter enforces per-IP windows, resets after expiry, and prun
   }
   const fresh = eskimiLoaderRateState("203.0.113.12", baseTime, crowded);
   assert.equal(fresh.blocked, false);
-  assert.equal(crowded.size, 1, "stale counters must be pruned when the in-memory map exceeds its bound");
+  assert.equal(crowded.size, 0, "stale counters must be pruned when the in-memory map exceeds its bound");
+  eskimiRecordLoaderFailure(fresh, baseTime, crowded);
+  assert.equal(crowded.size, 1, "the current client counter should be recorded after pruning");
 });
