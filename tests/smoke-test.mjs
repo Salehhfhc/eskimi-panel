@@ -881,6 +881,7 @@ test("Loader rate limiter enforces per-IP windows, resets after expiry, and prun
   }
   const bounded = eskimiLoaderRateState("203.0.113.13", baseTime + 500, recent);
   assert.equal(bounded.blocked, false);
+  eskimiRecordLoaderFailure(bounded, baseTime + 500, recent);
   assert.ok(recent.size <= 256, "fresh attacker-controlled IP keys must not grow the isolate map without bound");
   assert.ok(recent.has(bounded.key), "the current client's counter must be retained after eviction");
 });
