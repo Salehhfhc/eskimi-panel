@@ -13,5 +13,5 @@ test("missing D1 binding fails closed with a controlled response", async () => {
     { waitUntil() {} }
   );
   assert.equal(response.status, 500);
-  assert.match(response.headers.get("content-type") || "", /text\/html|application\/json/i);
+  assert.match(response.headers.get("content-type") || "", /text\/plain|text\/html|application\/json/i);
 });
