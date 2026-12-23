@@ -17,6 +17,7 @@ test("loader authentication uses a Cloudflare secret, never the legacy password"
   const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /hr\s*=\s*["\x27]ESKIMI["\x27]/);
   assert.match(source, /env\.LOADER_PASSWORD/);
+  assert.doesNotMatch(source, /searchParams\.get\(["\x27]password/);
   assert.match(source, /LOADER_PASSWORD.*minimum 16 characters/);
   assert.match(source, /async function Yn\(t,e,env\)/);
 });
