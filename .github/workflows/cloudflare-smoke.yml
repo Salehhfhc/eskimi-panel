@@ -1,0 +1,39 @@
+name: Cloudflare live smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_url:
+        description: HTTPS URL of the deployed Cloudflare Worker; hostname must match CLOUDFLARE_ALLOWED_HOST repository variable
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - name: Check live Worker health and Loader gate
+        env:
+          CLOUDFLARE_WORKER_URL: ${{ inputs.worker_url }}
+          CLOUDFLARE_ALLOWED_HOST: ${{ vars.CLOUDFLARE_ALLOWED_HOST }}
+        run: node tests/cloudflare-smoke.mjs
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.58.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser-level UI smoke test
+        env:
+          CLOUDFLARE_WORKER_URL: ${{ inputs.worker_url }}
+          CLOUDFLARE_ALLOWED_HOST: ${{ vars.CLOUDFLARE_ALLOWED_HOST }}
+          CLOUDFLARE_LOADER_PASSWORD: ${{ secrets.CLOUDFLARE_LOADER_PASSWORD }}
+        run: node tests/cloudflare-browser-smoke.mjs

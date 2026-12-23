@@ -1,0 +1,45 @@
+{
+  "assets": [
+    {
+      "url": "https://cdn.jsdelivr.net/gh/Salehhfhc/eskimi-panel@main/assets/vendor/tailwindcss-3.4.17.min.js",
+      "integrity": "sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K",
+      "sri": true,
+      "cors": true,
+      "source_url": "https://cdn.tailwindcss.com/3.4.17",
+      "source_cors": false,
+      "local_path": "assets/vendor/tailwindcss-3.4.17.min.js",
+      "license_url": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE",
+      "license_path": "third_party/licenses/tailwindcss-MIT.txt"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js",
+      "integrity": "sha384-BSxuMLxX+FCbTdYec3TbXlnMGEEM2QXTFdtDaveen71o+jswm2J36+xFqp8k4VHM",
+      "sri": true,
+      "cors": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js",
+      "integrity": "sha384-CHvehSuS0IW8Qj9IlAETJXbHf/SEi62VXMgODXi9p3CC3NUIuThj1Y0uAFnl30VB",
+      "sri": true,
+      "cors": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css",
+      "integrity": "sha384-Msg4vA+dMlGceTVAySThtI+13Iz0xL9HBixehPxtwyz69HyraW1QWhcuiIqRF9Rs",
+      "sri": true,
+      "cors": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/css/flag-icons.min.css",
+      "integrity": "sha384-mEneSLan5jEffu+TOnGhf+aAynm+K7RzMB0ADBpwxjXcj8txXEQ4+6PqBePn5CoW",
+      "sri": true,
+      "cors": true
+    },
+    {
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "integrity": "sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu",
+      "sri": true,
+      "cors": true
+    }
+  ]
+}

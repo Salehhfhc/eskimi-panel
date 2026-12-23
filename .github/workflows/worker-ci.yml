@@ -1,0 +1,95 @@
+name: Worker validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: |
+          node --check worker.js
+          node --check tests/cloudflare-smoke.mjs
+          node --check tests/cloudflare-browser-smoke.mjs
+      - name: Unit smoke tests
+        run: node --test tests/smoke-test.mjs
+      - name: Validate upstream runtime asset structure
+        run: |
+          git clone --depth 1 https://github.com/Salehhfhc/eskimi.git /tmp/eskimi-upstream
+          cp tests/asset-mirror-check.mjs /tmp/asset-mirror-check.mjs
+          cd /tmp/eskimi-upstream
+          mkdir -p assets/vendor third_party/licenses
+          curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
+          curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
+          node /tmp/asset-mirror-check.mjs
+      - name: Minify JavaScript source
+        run: |
+          mkdir -p dist
+          npx --yes terser@5.39.0 worker.js --compress passes=2 --mangle --format comments=false --output dist/worker.min.js
+          node --check dist/worker.min.js
+          test -s dist/worker.min.js
+          echo "Source bytes: $(wc -c < worker.js)"
+          echo "Minified bytes: $(wc -c < dist/worker.min.js)"
+      - name: Obfuscate minified Worker
+        run: |
+          npx --yes javascript-obfuscator@4.1.1 dist/worker.min.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
+          node --check dist/worker.obfuscated.js
+          test -s dist/worker.obfuscated.js
+      - name: Compress obfuscated Worker
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { gzipSync, brotliCompressSync, gunzipSync, brotliDecompressSync, constants } from 'node:zlib';
+          const input = await readFile('dist/worker.obfuscated.js');
+          const gzip = gzipSync(input, { level: 9 });
+          const brotli = brotliCompressSync(input, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 8 }
+          });
+          await writeFile('dist/worker.obfuscated.js.gz', gzip);
+          await writeFile('dist/worker.obfuscated.js.br', brotli);
+          if (!gunzipSync(gzip).equals(input)) throw new Error('Gzip round-trip failed');
+          if (!brotliDecompressSync(brotli).equals(input)) throw new Error('Brotli round-trip failed');
+          const pct = n => ((1 - n / input.length) * 100).toFixed(1);
+          console.log(`Obfuscated JS: ${input.length} bytes`);
+          console.log(`Gzip: ${gzip.length} bytes (${pct(gzip.length)}% smaller)`);
+          console.log(`Brotli: ${brotli.length} bytes (${pct(brotli.length)}% smaller)`);
+          NODE
+      - name: Upload minified and compressed Worker artifacts
+        uses: actions/upload-artifact@65462800FD760344B1A7B4382951275A0ABB4808
+        with:
+          name: eskimi-panel-worker-minified-compressed
+          path: |
+            dist/worker.min.js
+            dist/worker.obfuscated.js
+            dist/worker.obfuscated.js.gz
+            dist/worker.obfuscated.js.br
+          if-no-files-found: error
+      - name: Calculate Worker checksum
+        run: sha256sum worker.js
+      - name: Vendor pinned Tailwind runtime for validation
+        run: node scripts/vendor-tailwind.mjs
+      - name: Verify CDN integrity and SRI tags
+        run: node scripts/verify-cdn-integrity.mjs
+      - name: Verify Worker checksum
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Check patch whitespace
+        run: git diff --check
+      - name: Verify repository asset URLs
+        run: |
+          ! grep -Eq 'Salehhfhc/eskimi(@main|/refs/heads/main)' worker.js
+          grep -q 'Salehhfhc/eskimi-panel' worker.js
+          ! grep -q 'Salehhfhc/eskimi-panel/refs/heads/main/_worker.js' worker.js

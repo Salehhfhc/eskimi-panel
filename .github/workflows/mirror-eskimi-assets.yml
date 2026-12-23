@@ -1,0 +1,76 @@
+name: Mirror ESKIMI runtime assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'worker.js'
+      - '.github/workflows/mirror-eskimi-assets.yml'
+  schedule:
+    - cron: "23 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eskimi-assets-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout panel
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+      - name: Fetch upstream ESKIMI assets
+        run: |
+          git clone --depth 1 https://github.com/Salehhfhc/eskimi.git /tmp/eskimi-upstream
+          cd "$GITHUB_WORKSPACE"
+          files="ips.txt ip6.txt dom.txt ech-doh.txt ech-tcp.txt ech-udp.txt ech_dns.txt ech_dom.txt message.txt version.txt vip-list ads.html ads_desktop.html ads_mobile.html eskimi-relay.sh eskimi-scanner.txt"
+          for file in $files; do
+            if [ ! -f "/tmp/eskimi-upstream/$file" ]; then
+              echo "::error::Missing required upstream asset: $file"
+              exit 1
+            fi
+            cp "/tmp/eskimi-upstream/$file" "$file"
+          done
+          for file in ips.txt vip-list; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Required runtime asset is empty: $file"
+              exit 1
+            fi
+          done
+          for dir in proxy proxy_vip; do
+            if [ ! -d "/tmp/eskimi-upstream/$dir" ]; then
+              echo "::error::Missing required upstream directory: $dir"
+              exit 1
+            fi
+            rm -rf "$dir"
+            cp -a "/tmp/eskimi-upstream/$dir" "$dir"
+            if ! find "$dir" -type f -print -quit | grep -q .; then
+              echo "::error::Required runtime directory is empty: $dir"
+              exit 1
+            fi
+          done
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - name: Vendor pinned Tailwind runtime
+        run: node scripts/vendor-tailwind.mjs
+      - name: Validate mirrored runtime data
+        run: node tests/asset-mirror-check.mjs
+      - name: Commit mirrored data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A --
+          if git diff --cached --quiet; then
+            echo "No upstream asset changes."
+            exit 0
+          fi
+          git commit -m "chore: sync ESKIMI runtime assets"
+          git push
