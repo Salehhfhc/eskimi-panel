@@ -1,11 +1,12 @@
 {
   "assets": [
     {
-      "url": "https://cdn.tailwindcss.com/3.4.17",
+      "url": "https://cdn.jsdelivr.net/gh/Salehhfhc/eskimi-panel@main/assets/vendor/tailwindcss-3.4.17.min.js",
       "integrity": "sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K",
-      "sri": false,
-      "cors": false,
-      "reason": "The CDN response does not send Access-Control-Allow-Origin; cross-origin SRI cannot be enforced."
+      "sri": true,
+      "cors": true,
+      "source_url": "https://cdn.tailwindcss.com/3.4.17",
+      "source_cors": false
     },
     {
       "url": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js",
