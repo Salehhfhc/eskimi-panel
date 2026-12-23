@@ -235,7 +235,14 @@ for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 return bytes;
 }
 function cfTokenEncryptionSecret(env) {
-return String(env.CF_TOKEN_ENCRYPTION_KEY || env.LOADER_PASSWORD || "").trim();
+const dedicated = String(env.CF_TOKEN_ENCRYPTION_KEY || "").trim();
+if (dedicated) {
+if (dedicated.length < 32) throw new Error("CF_TOKEN_ENCRYPTION_KEY must contain at least 32 characters.");
+return dedicated;
+}
+const fallback = String(env.LOADER_PASSWORD || "").trim();
+if (fallback.length < 16) throw new Error("Set LOADER_PASSWORD or a 32-character CF_TOKEN_ENCRYPTION_KEY before storing a Cloudflare token.");
+return fallback;
 }
 async function encryptCloudflareToken(env, token) {
 const secret = cfTokenEncryptionSecret(env);
