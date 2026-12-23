@@ -55,6 +55,12 @@ jobs:
               exit 1
             fi
           done
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - name: Validate mirrored runtime data
+        run: node tests/asset-mirror-check.mjs
       - name: Commit mirrored data
         run: |
           git config user.name "github-actions[bot]"
