@@ -215,3 +215,33 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
   assert.equal(await eskimiVerifySignedSession(`${expiredPayload}.${signatureHex}`, secret), false, "expired but correctly signed sessions must be rejected");
   assert.ok(Number(expiry) > Math.floor(Date.now() / 1000));
 });
+
+
+test("panel HTML rendering escapes untrusted database and upstream values", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function eskimiEscapeHtml(");
+  const end = source.indexOf("function getFlagEmoji(", start);
+  assert.ok(start >= 0 && end > start, "HTML escape helper must exist before UI renderers");
+  const { eskimiEscapeHtml } = vm.runInNewContext(source.slice(start, end) + ";({ eskimiEscapeHtml })");
+  assert.equal(
+    eskimiEscapeHtml(`<img src=x onerror="alert(1)"> & 'quoted'`),
+    "&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; &#39;quoted&#39;"
+  );
+
+  const tableStart = source.indexOf("tbody.innerHTML = users.map(user => {");
+  const tableEnd = source.indexOf("}).join('');", tableStart);
+  assert.ok(tableStart >= 0 && tableEnd > tableStart);
+  const tableRenderer = source.slice(tableStart, tableEnd);
+  assert.match(tableRenderer, /const safeUsernameHtml = eskimiEscapeHtml\(user\.username\)/);
+  assert.doesNotMatch(tableRenderer, /\+\s*user\.username\s*\+/);
+
+  for (const sink of [
+    "eskimiEscapeHtml(version)",
+    "eskimiEscapeHtml(errorText)",
+    "eskimiEscapeHtml(iata)",
+    "eskimiEscapeHtml(targetCountry)",
+    "eskimiEscapeHtml(targetProxy)"
+  ]) {
+    assert.ok(source.includes(sink), `Missing HTML escaping at sink: ${sink}`);
+  }
+});
