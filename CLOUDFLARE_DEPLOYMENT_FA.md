@@ -33,12 +33,13 @@
 
 ## ۳) آزمون‌های پس از انتشار
 
+- از GitHub Actions، Workflow با نام `Cloudflare live smoke test` را اجرا و URL Worker را وارد کنید؛ این تست پاسخ `/healthz` و قفل Loader در `/panel` را با D1 واقعی بررسی می‌کند.
 - بازشدن Loader، ورود با رمز جدید، ردشدن رمز اشتباه و حفظ نشست معتبر.
 - ردشدن APIهای خصوصی بدون نشست معتبر.
 - خواندن داده‌ها و فهرست‌های IP / IPv6 / domain از مخزن جدید.
 - ایجاد و دریافت اشتراک برای پروتکل‌ها و ترنسپورت‌های فعال.
 - اتصال واقعی VLESS / Trojan / Shadowsocks روی WS و gRPC.
-- XHTTP با Durable Object: مسیر packet-up و packet-down.
+- XHTTP با Durable Object: مسیر packet-up و packet-down؛ Workflow دود زنده جایگزین این تست کلاینتی نیست.
 - Telegram WebProxy با و بدون binding اختیاری `SESSIONS`.
 - ایجاد/ویرایش کاربر، سهمیه، محدودیت IP/دستگاه و ریست خودکار.
 - بررسی لاگ‌های Worker برای خطاهای 1101، D1، Durable Object و WebSocket.
