@@ -9,6 +9,8 @@ assert.equal(base.username, "", "Worker URL must not include credentials.");
 assert.equal(base.password, "", "Worker URL must not include credentials.");
 assert.equal(base.search, "", "Worker URL must not include query parameters.");
 assert.equal(base.hash, "", "Worker URL must not include a fragment.");
+assert.equal(base.port, "", "Worker URL must use the standard HTTPS port.");
+assert.equal(base.pathname, "/", "Provide the Worker origin without a path.");
 
 assert.equal(isIP(base.hostname), 0, "Use a DNS hostname, not a literal IP address");
 assert.ok(!/^(?:localhost|.*\.(?:local|internal))$/i.test(base.hostname), "Local and internal hostnames are not allowed");
