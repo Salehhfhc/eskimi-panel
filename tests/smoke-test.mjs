@@ -549,6 +549,10 @@ test("Pages placement patch preserves existing D1 and Durable Object bindings", 
     () => buildPagesPatchBody({ production: { env_vars: { SECRET: { type: "secret_text" } } } }, placement),
     /redacted Pages secret/
   );
+  assert.throws(
+    () => buildPagesPatchBody({ production: { vars: { SECRET: { type: "secret_text", value: "[redacted]" } } } }, placement),
+    /redacted Pages secret/
+  );
 });
 
 
