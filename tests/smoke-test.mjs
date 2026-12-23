@@ -425,6 +425,7 @@ test("Cloudflare redeploy preserves existing runtime metadata", async () => {
     usage_model: "unbound",
     containers: [{ class_name: "ProxyContainer" }],
     code_update_strategy: { mode: "immediate" },
+    assets: { config: { run_worker_first: true } },
     placement: { mode: "smart" }
   };
   const migrations = { new_tag: "v2", old_tag: "v1", steps: [{ deleted_classes: ["OldSession"] }] };
@@ -436,7 +437,9 @@ test("Cloudflare redeploy preserves existing runtime metadata", async () => {
     assert.equal(JSON.stringify(metadata[key]), JSON.stringify(settings[key]), `redeploy must preserve ${key}`);
   }
   assert.equal(JSON.stringify(metadata.placement), JSON.stringify(settings.placement));
+  assert.equal(metadata.keep_assets, true, "existing static assets must survive Worker code uploads");
   assert.equal(JSON.stringify(metadata.migrations), JSON.stringify(migrations));
   const override = createWorkerUploadMetadata("worker-v3.js", [], settings, { mode: "targeted", target: [{ region: "weur" }] });
   assert.equal(JSON.stringify(override.placement), JSON.stringify({ mode: "targeted", target: [{ region: "weur" }] }));
+  assert.ok(source.includes("Refusing Worker deployment because existing Worker settings could not be read."));
 });
