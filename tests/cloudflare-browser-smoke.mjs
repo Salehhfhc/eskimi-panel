@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isIP } from "node:net";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
@@ -10,8 +11,15 @@ assert.equal(base.username, "");
 assert.equal(base.password, "");
 assert.equal(base.search, "");
 assert.equal(base.hash, "");
+assert.equal(isIP(base.hostname), 0, "Use a DNS hostname, not a literal IP address");
+assert.ok(!/^(?:localhost|.*\.(?:local|internal))$/i.test(base.hostname), "Local and internal hostnames are not allowed");
+assert.ok(base.hostname.includes("."), "Use a fully qualified Worker hostname");
+const allowedHost = (process.env.CLOUDFLARE_ALLOWED_HOST || "").toLowerCase();
+const isCloudflareHost = base.hostname.endsWith(".workers.dev") || base.hostname.endsWith(".pages.dev");
+assert.ok(isCloudflareHost || (allowedHost && base.hostname === allowedHost), "Refusing to send the Loader password to an unapproved hostname");
 
 const password = process.env.CLOUDFLARE_LOADER_PASSWORD || "";
+assert.ok(password.length >= 16, "Set the CLOUDFLARE_LOADER_PASSWORD GitHub Actions secret to run the authenticated browser smoke test.");
 const manifest = JSON.parse(await readFile(new URL("../CDN_INTEGRITY.json", import.meta.url), "utf8"));
 const browser = await chromium.launch({ headless: true });
 try {
@@ -47,8 +55,6 @@ try {
       assert.equal(status, 200, `UI dependency failed to load: ${asset.url} (HTTP ${status ?? "not requested"})`);
     }
     assert.equal(sriErrors.length, 0, `Browser reported an SRI/CORS error: ${sriErrors.join(" | ")}`);
-  } else {
-    console.log("CLOUDFLARE_LOADER_PASSWORD is not configured; dashboard asset checks skipped, Loader lock was verified.");
   }
 
   assert.equal(pageErrors.length, 0, `Browser JavaScript errors: ${pageErrors.join(" | ")}`);
