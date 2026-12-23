@@ -33,7 +33,7 @@
 
 ## ۳) آزمون‌های پس از انتشار
 
-- از GitHub Actions، Workflow با نام `Cloudflare live smoke test` را اجرا و URL Worker را وارد کنید؛ این تست پاسخ `/healthz` و قفل Loader در `/panel` را با D1 واقعی بررسی می‌کند.
+- از GitHub Actions، Workflow با نام `Cloudflare live smoke test` را اجرا و URL Worker را وارد کنید؛ این تست مسیر اختصاصی `/_eskimi/health` را با اجرای `SELECT 1` روی D1 واقعی و قفل Loader در `/panel` بررسی می‌کند؛ مسیر `/healthz` برای Telegram WebProxy نگه داشته شده است. Workflow فقط درخواست GET می‌فرستد و هیچ Worker، D1، Secret یا تنظیمی را تغییر نمی‌دهد.
 - بازشدن Loader، ورود با رمز جدید، ردشدن رمز اشتباه و حفظ نشست معتبر.
 - ردشدن APIهای خصوصی بدون نشست معتبر.
 - خواندن داده‌ها و فهرست‌های IP / IPv6 / domain از مخزن جدید.
