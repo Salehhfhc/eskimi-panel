@@ -15,8 +15,8 @@ assert.equal(isIP(base.hostname), 0, "Use a DNS hostname, not a literal IP addre
 assert.ok(!/^(?:localhost|.*\.(?:local|internal))$/i.test(base.hostname), "Local and internal hostnames are not allowed");
 assert.ok(base.hostname.includes("."), "Use a fully qualified Worker hostname");
 const allowedHost = (process.env.CLOUDFLARE_ALLOWED_HOST || "").toLowerCase();
-const isCloudflareHost = base.hostname.endsWith(".workers.dev") || base.hostname.endsWith(".pages.dev");
-assert.ok(isCloudflareHost || (allowedHost && base.hostname === allowedHost), "Refusing to send the Loader password to an unapproved hostname");
+assert.ok(allowedHost, "Set CLOUDFLARE_ALLOWED_HOST to the exact approved Worker hostname.");
+assert.equal(base.hostname.toLowerCase(), allowedHost, "Refusing to send the Loader password to an unapproved hostname.");
 
 const password = process.env.CLOUDFLARE_LOADER_PASSWORD || "";
 assert.ok(password.length >= 16, "Set the CLOUDFLARE_LOADER_PASSWORD GitHub Actions secret to run the authenticated browser smoke test.");
