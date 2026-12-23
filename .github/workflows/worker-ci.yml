@@ -1,0 +1,27 @@
+name: Worker validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: node --check worker.js
+      - name: Unit smoke tests
+        run: node --test tests/smoke-test.mjs
+      - name: Verify repository asset URLs
+        run: |
+          ! grep -Eq 'Salehhfhc/eskimi(@main|/refs/heads/main)' worker.js
+          grep -q 'Salehhfhc/eskimi-panel' worker.js
+          ! grep -q 'Salehhfhc/eskimi-panel/refs/heads/main/_worker.js' worker.js
