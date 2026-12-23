@@ -619,6 +619,8 @@ test("Worker placement and XHTTP redeploys preserve settings and fail closed on 
   const xhttpRoute = source.slice(xhttpStart, nextRoute);
   assert.ok(placementRoute.includes("createWorkerUploadMetadata("));
   assert.ok(placementRoute.includes("Refusing Worker placement update because existing settings could not be read."));
+  assert.ok(placementRoute.includes("Invalid Cloudflare placement region."));
+  assert.ok(placementRoute.includes("Invalid country code."));
   assert.ok(xhttpRoute.includes("createWorkerUploadMetadata("));
   assert.ok(xhttpRoute.includes("Refusing XHTTP setup because existing Worker settings could not be read."));
   assert.ok(!placementRoute.includes('compatibility_date:"2026-07-10"'));
