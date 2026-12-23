@@ -532,7 +532,12 @@ test("Pages placement patch preserves existing D1 and Durable Object bindings", 
     compatibility_date: "2026-06-01",
     compatibility_flags: ["nodejs_compat"],
     d1_databases: [{ binding: "DB", database_id: "d1-id" }],
-    durable_object_namespaces: [{ binding: "SESSIONS", namespace_id: "do-id" }]
+    durable_object_namespaces: [{ binding: "SESSIONS", namespace_id: "do-id" }],
+    kv_namespaces: [{ binding: "CACHE", id: "kv-id" }],
+    r2_buckets: [{ binding: "FILES", bucket_name: "files" }],
+    services: [{ binding: "API", service: "api-worker" }],
+    queues: [{ binding: "EVENTS", queue: "events" }],
+    analytics_engine_datasets: [{ binding: "METRICS", dataset: "metrics" }]
   };
   const placement = { mode: "smart" };
   const result = buildPagesPatchBody({ production }, placement);
