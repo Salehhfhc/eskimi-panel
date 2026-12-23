@@ -2,9 +2,9 @@
 
 ## تست‌های خودکار GitHub Actions
 - `node --check worker.js` — موفق.
-- `node --test tests/smoke-test.mjs` — موفق؛ ۱۶ تست از ۱۶ تست، شامل Loader، نشست امضاشده مدیر، ضد XSS، کنترل API خصوصی، چرخش IP و Workflow همگام‌سازی.
+- `node --test tests/smoke-test.mjs` — موفق؛ ۱۸ تست از ۱۸ تست، شامل Loader، نشست امضاشده مدیر، ضد XSS، کنترل API خصوصی، چرخش IP و Workflow همگام‌سازی.
 - بررسی URLهای Worker — موفق؛ آدرس‌های مخزن قدیمی در مسیرهای داده‌ای باقی نمانده‌اند و مسیر دانلود به `worker.js` اشاره می‌کند.
-- اجرای موفق CI روی آخرین نسخهٔ شاخه: [51372984651](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51369977826).
+- اجرای موفق CI روی آخرین نسخهٔ شاخه: [51375040614](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51369977826).
 
 ## اصلاح امنیتی
 - رمز ثابت `ESKIMI` حذف شده است.
@@ -23,7 +23,7 @@
 - تأیید عدم بروز 1101 در محیط واقعی.
 
 ## نتیجه
-آخرین CI با موفقیت کامل شده است: ۱۶ تست از ۱۶ تست، Syntax، اعتبارسنجی ساختار واقعی دارایی‌های مخزن قدیمی، بررسی SHA-256، `git diff --check` و کنترل URLها همگی موفق‌اند. این نتیجه صحت Syntax، تست‌های دود و کنترل URLها را تأیید می‌کند، اما جایگزین تست انتها‌به‌انتها Cloudflare با Bindingهای واقعی نیست.
+آخرین CI با موفقیت کامل شده است: ۱۸ تست از ۱۸ تست، Syntax، اعتبارسنجی ساختار واقعی دارایی‌های مخزن قدیمی، محاسبه و تأیید SHA-256، بررسی SRI و هش شش وابستگی CDN، `git diff --check` و کنترل URLها همگی موفق‌اند. این نتیجه صحت Syntax، تست‌های دود و کنترل URLها را تأیید می‌کند، اما جایگزین تست انتها‌به‌انتها Cloudflare با Bindingهای واقعی نیست.
 
 
 ## اصلاح امنیت نشست‌ها و XSS
@@ -43,6 +43,7 @@
 - `vip-list` در منبع فعلی یک فایل JSON بدون پسوند است؛ Workflow آن را به‌عنوان فایل همگام می‌کند و پوشه‌های `proxy` و `proxy_vip` را جداگانه کپی می‌کند.
 - Workflow خالی‌بودن فایل‌های ضروری و پوشه‌های داده را کنترل می‌کند.
 - CI منبع قدیمی را clone و اسکریپت اعتبارسنجی دارایی‌ها را اجرا می‌کند؛ ۳۷ ورودی `vip-list` و فایل‌های متناظر `proxy_vip` و پوشه‌های `proxy`/`proxy_vip` بررسی می‌شوند.
+- Tailwind 3.4.17 با hash ثابت در `assets/vendor/tailwindcss-3.4.17.min.js` vendoring شده و مجوز MIT آن ثبت شده است. Workflow مستقل دانلود، hash و commit آن را کنترل می‌کند.
 - `vip-list` به‌عنوان فایل JSON همگام می‌شود، نه پوشه؛ این تفاوت ساختاری با نسخهٔ ZEUS جداگانه بررسی شده است.
 
 ## چک‌لیست انتشار
@@ -52,8 +53,13 @@
 ## وابستگی‌ها و مجوزها
 - گزارش `DEPENDENCIES_AND_LICENSES_FA.md` نسخه و مجوز کتابخانه‌های CDN و وضعیت مجوز ProxyAtlas را ثبت می‌کند.
 - مخزن ProxyAtlas در زمان بررسی مجوز اعلام‌شده نداشت؛ داده‌های آن در مخزن ESKIMI کپی نمی‌شوند و بازنشرشان بدون مجوز توصیه نمی‌شود.
-- کتابخانه‌های CDN نسخهٔ ثابت دارند، اما SRI/میزبانی داخلی و تست مرورگر واقعی هنوز انجام نشده‌اند.
+- هر شش وابستگی JS/CSS نسخهٔ ثابت و SRI دارند؛ Tailwind از فایل vendored پروژه سرو می‌شود. فونت‌ها و SVGهای بارگیری‌شده از CSS هنوز خارجی‌اند و تست مرورگر واقعی انجام نشده است.
 
 
 ## دارایی‌های vendored
 - `assets/vendor/tailwindcss-3.4.17.min.js` با SHA-384 تطبیق داده شد و `third_party/licenses/tailwindcss-MIT.txt` همراه آن ثبت شد.
+
+
+## Tailwind و SRI
+- [CI Worker validation](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375040614) موفق شد: ۱۸ تست، ساختار upstream، SRI، checksum و URLها.
+- [Workflow vendoring Tailwind](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375029585) فایل 3.4.17 را با hash ثبت‌شده دریافت، تأیید و در شاخه commit کرد.
