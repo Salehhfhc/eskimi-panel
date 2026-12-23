@@ -2,6 +2,11 @@ name: Mirror ESKIMI runtime assets
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'worker.js'
+      - '.github/workflows/mirror-eskimi-assets.yml'
   schedule:
     - cron: "23 3 * * *"
 
