@@ -24,6 +24,7 @@ jobs:
         run: |
           node --check worker.js
           node --check tests/cloudflare-smoke.mjs
+          node --check tests/cloudflare-browser-smoke.mjs
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
       - name: Validate upstream runtime asset structure
