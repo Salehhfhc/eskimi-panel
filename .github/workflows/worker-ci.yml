@@ -36,35 +36,35 @@ jobs:
           curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
           curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
           node /tmp/asset-mirror-check.mjs
-      - name: Build advanced Cloudflare Worker obfuscation
+      - name: Minify JavaScript source
         run: |
           mkdir -p dist
-          npx --yes javascript-obfuscator@4.1.1 worker.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
-          node --check dist/worker.obfuscated.js
-          test -s dist/worker.obfuscated.js
-      - name: Minify obfuscated JavaScript
-        run: |
-          npx --yes terser@5.39.0 dist/worker.obfuscated.js --compress passes=2 --mangle --format comments=false --output dist/worker.min.js
+          npx --yes terser@5.39.0 worker.js --compress passes=2 --mangle --format comments=false --output dist/worker.min.js
           node --check dist/worker.min.js
           test -s dist/worker.min.js
-          echo "Obfuscated bytes: $(wc -c < dist/worker.obfuscated.js)"
+          echo "Source bytes: $(wc -c < worker.js)"
           echo "Minified bytes: $(wc -c < dist/worker.min.js)"
-      - name: Compress minified Worker
+      - name: Obfuscate minified Worker
+        run: |
+          npx --yes javascript-obfuscator@4.1.1 dist/worker.min.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
+          node --check dist/worker.obfuscated.js
+          test -s dist/worker.obfuscated.js
+      - name: Compress obfuscated Worker
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from 'node:fs/promises';
           import { gzipSync, brotliCompressSync, gunzipSync, brotliDecompressSync, constants } from 'node:zlib';
-          const input = await readFile('dist/worker.min.js');
+          const input = await readFile('dist/worker.obfuscated.js');
           const gzip = gzipSync(input, { level: 9 });
           const brotli = brotliCompressSync(input, {
             params: { [constants.BROTLI_PARAM_QUALITY]: 11 }
           });
-          await writeFile('dist/worker.min.js.gz', gzip);
-          await writeFile('dist/worker.min.js.br', brotli);
+          await writeFile('dist/worker.obfuscated.js.gz', gzip);
+          await writeFile('dist/worker.obfuscated.js.br', brotli);
           if (!gunzipSync(gzip).equals(input)) throw new Error('Gzip round-trip failed');
           if (!brotliDecompressSync(brotli).equals(input)) throw new Error('Brotli round-trip failed');
           const pct = n => ((1 - n / input.length) * 100).toFixed(1);
-          console.log(`Minified JS: ${input.length} bytes`);
+          console.log(`Obfuscated JS: ${input.length} bytes`);
           console.log(`Gzip: ${gzip.length} bytes (${pct(gzip.length)}% smaller)`);
           console.log(`Brotli: ${brotli.length} bytes (${pct(brotli.length)}% smaller)`);
           NODE
@@ -74,9 +74,9 @@ jobs:
           name: eskimi-panel-worker-minified-compressed
           path: |
             dist/worker.min.js
-            dist/worker.min.js.gz
-            dist/worker.min.js.br
             dist/worker.obfuscated.js
+            dist/worker.obfuscated.js.gz
+            dist/worker.obfuscated.js.br
           if-no-files-found: error
       - name: Calculate Worker checksum
         run: sha256sum worker.js
