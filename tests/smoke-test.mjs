@@ -793,7 +793,7 @@ test("Loader password comparison uses constant-time SHA-256 digest comparison", 
 
 test("Loader unlock endpoint enforces IP throttling and clears attempts after a valid password", async () => {
   const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
-  const start = source.indexOf("async function eskimiConstantTimeEqual(");
+  const start = source.indexOf("function eskimiLoaderRateState(");
   const end = source.indexOf("const ce=new Map", start);
   assert.ok(start >= 0 && end > start, "Loader auth helpers and guard must exist");
   const code = source.slice(start, end);
