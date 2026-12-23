@@ -384,6 +384,7 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
     { type: "d1", name: "DB", database_id: "database-id" },
     { type: "plain_text", name: "HTTP_TRANSPORTS", text: "true" },
     { type: "secret_text", name: "LOADER_PASSWORD" },
+    { type: "secret_text", name: "CF_TOKEN_ENCRYPTION_KEY" },
     { type: "secret_text", name: "PROXY_SECRET" }
   ];
   const normalized = Nr(existing, "cloudflare-api-token", "account-id", false, env);
@@ -401,6 +402,16 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
     "redeploy must stop rather than silently delete an unknown secret"
   );
   assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/);
+  assert.throws(
+    () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, PROXY_SECRET: env.PROXY_SECRET }),
+    /CF_TOKEN_ENCRYPTION_KEY/,
+    "redeploy must not drop an existing encryption key binding"
+  );
+  assert.throws(
+    () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, CF_TOKEN_ENCRYPTION_KEY: env.CF_TOKEN_ENCRYPTION_KEY }),
+    /PROXY_SECRET/,
+    "redeploy must not drop an existing Telegram proxy secret"
+  );
 });
 
 
