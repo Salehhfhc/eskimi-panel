@@ -359,3 +359,33 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
   assert.equal(runtime.values.has("cf_token"), false);
   assert.equal(runtime.values.has("cf_token_enc"), false, "runtime secret must not be copied into D1");
 });
+
+
+test("Cloudflare redeploy preserves required Worker secrets and bindings", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function Nr(");
+  const end = source.indexOf("async function Hr(", start);
+  assert.ok(start >= 0 && end > start, "binding normalizer must exist");
+  const { Nr } = vm.runInNewContext(source.slice(start, end) + ";({ Nr })");
+  const env = {
+    LOADER_PASSWORD: "a-strong-loader-password-123",
+    CF_TOKEN_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef",
+    PROXY_SECRET: "telegram-proxy-secret"
+  };
+  const existing = [
+    { type: "d1", name: "DB", database_id: "database-id" },
+    { type: "plain_text", name: "HTTP_TRANSPORTS", text: "true" },
+    { type: "secret_text", name: "OLD_SECRET", text: "must-not-be-copied" }
+  ];
+  const normalized = Nr(existing, "cloudflare-api-token", "account-id", false, env);
+  const byName = new Map(normalized.bindings.map(binding => [binding.name, binding]));
+  assert.equal(byName.get("DB").id, "database-id");
+  assert.equal(byName.get("HTTP_TRANSPORTS").text, "true");
+  assert.equal(byName.get("CF_API_TOKEN").text, "cloudflare-api-token");
+  assert.equal(byName.get("CF_ACCOUNT_ID").text, "account-id");
+  assert.equal(byName.get("LOADER_PASSWORD").text, env.LOADER_PASSWORD);
+  assert.equal(byName.get("CF_TOKEN_ENCRYPTION_KEY").text, env.CF_TOKEN_ENCRYPTION_KEY);
+  assert.equal(byName.get("PROXY_SECRET").text, env.PROXY_SECRET);
+  assert.equal(byName.has("OLD_SECRET"), false, "redacted secret values from API must not be copied");
+  assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/);
+});
