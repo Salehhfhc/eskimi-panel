@@ -23,7 +23,7 @@
 - تأیید عدم بروز 1101 در محیط واقعی.
 
 ## نتیجه
-آخرین CI با موفقیت کامل شده است: ۲۰ تست از ۲۰ تست، Syntax، اعتبارسنجی ساختار واقعی دارایی‌های مخزن قدیمی، محاسبه و تأیید SHA-256، بررسی SRI و هش شش وابستگی CDN، `git diff --check` و کنترل URLها همگی موفق‌اند. این نتیجه صحت Syntax، تست‌های دود و کنترل URLها را تأیید می‌کند، اما جایگزین تست انتها‌به‌انتها Cloudflare با Bindingهای واقعی نیست.
+آخرین CI با موفقیت کامل شده است: [۲۰ تست از ۲۰ تست](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51376312708), Syntax، اعتبارسنجی ساختار واقعی دارایی‌های مخزن قدیمی، محاسبه و تأیید SHA-256، بررسی SRI و هش شش وابستگی CDN، `git diff --check` و کنترل URLها همگی موفق‌اند. این نتیجه صحت Syntax، تست‌های دود و کنترل URLها را تأیید می‌کند، اما جایگزین تست انتها‌به‌انتها Cloudflare با Bindingهای واقعی نیست.
 
 
 ## اصلاح امنیت نشست‌ها و XSS
@@ -61,12 +61,12 @@
 
 
 ## Tailwind و SRI
-- [CI Worker validation](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51376142781) موفق شد: ۱۸ تست، ساختار upstream، SRI، checksum و URLها.
+- [CI Worker validation](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51376312708) موفق شد: ۲۰ تست، ساختار upstream، SRI، checksum و URLها.
 - [Workflow vendoring Tailwind](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375029585) فایل 3.4.17 را با hash ثبت‌شده دریافت، تأیید و در شاخه commit کرد.
 
 
 ## آزمون محیط واقعی
-- Workflow دستی `Cloudflare live smoke test` اضافه شد؛ با URL Worker، `/healthz` و قفل Loader را در محیط واقعی بررسی می‌کند. تا زمان فراهم‌شدن URL استقرار، این تست اجرا نشده است.
+- Workflow دستی `Cloudflare live smoke test` اضافه شد؛ با URL Worker، `/_eskimi/health` و قفل Loader را در محیط واقعی بررسی می‌کند. تا زمان فراهم‌شدن URL استقرار، این تست اجرا نشده است.
 
 
 ## Smoke test واقعی Cloudflare
