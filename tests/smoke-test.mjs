@@ -58,7 +58,8 @@ test("loader secret protects panel and validates a session cookie", async () => 
   const tampered = await worker.fetch(new Request("https://example.test/panel", {
     headers: { Cookie: `eskimi_loader=${tamperedValue}` }
   }), env, ctx);
-  assert.equal(tampered.status, 401, "tampered session signatures must be rejected");
+  assert.equal(tampered.status, 200);
+  assert.match(await tampered.text(), /loader-unlock/, "tampered session signatures must be rejected and shown the lock screen");
 
   const unlocked = await worker.fetch(new Request("https://example.test/panel", {
     headers: { Cookie: cookie.split(";")[0] }
