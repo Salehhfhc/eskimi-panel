@@ -292,6 +292,11 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
           async first() {
             const match = sql.match(/key = '([^']+)'/);
             return match && values.has(match[1]) ? { value: values.get(match[1]) } : null;
+          },
+          async run() {
+            const remove = sql.match(/DELETE FROM settings WHERE key = '([^']+)'/);
+            if (remove) values.delete(remove[1]);
+            return {};
           }
         };
       },
