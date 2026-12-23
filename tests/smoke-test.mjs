@@ -777,3 +777,49 @@ test("Loader password comparison uses constant-time SHA-256 digest comparison", 
   assert.ok(loaderGuard.includes("await eskimiConstantTimeEqual(s,env.LOADER_PASSWORD)"));
   assert.ok(!loaderGuard.includes("s===env.LOADER_PASSWORD"));
 });
+
+
+test("Loader unlock endpoint enforces IP throttling and clears attempts after a valid password", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("async function eskimiConstantTimeEqual(");
+  const end = source.indexOf("const ce=new Map", start);
+  assert.ok(start >= 0 && end > start, "Loader auth helpers and guard must exist");
+  const code = source.slice(start, end);
+  const attempts = new Map();
+  let suppliedPassword = "incorrect";
+  const { Yn } = vm.runInNewContext(code + ";({ Yn })", {
+    Ge: attempts,
+    Oe: async () => ({ password: suppliedPassword }),
+    Zr: async () => "signed-session",
+    $r: "eskimi_loader",
+    $n: 2592000,
+    Response,
+    crypto: webcrypto,
+    TextEncoder
+  });
+  const env = { LOADER_PASSWORD: "a-strong-loader-password-123" };
+  const makeRequest = () => new Request("https://example.test/loader-unlock", {
+    method: "POST",
+    headers: {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.88"
+    },
+    body: JSON.stringify({ password: suppliedPassword })
+  });
+
+  for (let i = 0; i < 10; i++) {
+    const response = await Yn(makeRequest(), new URL("https://example.test/loader-unlock"), env);
+    assert.equal(response.status, 401);
+  }
+  const blocked = await Yn(makeRequest(), new URL("https://example.test/loader-unlock"), env);
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("Retry-After")) > 0);
+
+  suppliedPassword = env.LOADER_PASSWORD;
+  attempts.set("loader:203.0.113.88", { count: 9, lastAttempt: Date.now() });
+  const success = await Yn(makeRequest(), new URL("https://example.test/loader-unlock"), env);
+  assert.equal(success.status, 200);
+  assert.equal(attempts.has("loader:203.0.113.88"), false);
+  assert.match(success.headers.get("Set-Cookie"), /HttpOnly; Secure; SameSite=Lax/);
+});
