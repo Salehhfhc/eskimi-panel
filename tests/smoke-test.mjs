@@ -520,6 +520,7 @@ test("live Cloudflare smoke workflow requires an explicit HTTPS Worker URL", asy
   assert.ok(script.includes("base.hostname.toLowerCase(), allowedHost"));
   assert.ok(browserScript.includes("base.hostname.toLowerCase(), allowedHost"));
   assert.ok(browserScript.includes("Refusing to send the Loader password"));
+  assert.ok(browserScript.includes("Panel navigation must remain on the approved origin"));
   assert.ok(browserScript.includes("CLOUDFLARE_LOADER_PASSWORD"));
   assert.ok(browserScript.includes("isIP(base.hostname)"));
   assert.ok(script.includes("base.port, \"\""));
