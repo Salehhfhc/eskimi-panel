@@ -25,3 +25,12 @@ jobs:
         env:
           CLOUDFLARE_WORKER_URL: ${{ inputs.worker_url }}
         run: node tests/cloudflare-smoke.mjs
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.58.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser-level UI smoke test
+        env:
+          CLOUDFLARE_WORKER_URL: ${{ inputs.worker_url }}
+          CLOUDFLARE_LOADER_PASSWORD: ${{ secrets.CLOUDFLARE_LOADER_PASSWORD }}
+        run: node tests/cloudflare-browser-smoke.mjs
