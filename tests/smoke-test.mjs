@@ -18,5 +18,5 @@ test("loader authentication uses a Cloudflare secret, never the legacy password"
   assert.doesNotMatch(source, /hr\s*=\s*["\x27]ESKIMI["\x27]/);
   assert.match(source, /r\.LOADER_PASSWORD/);
   assert.match(source, /LOADER_PASSWORD.*minimum 16 characters/);
-  assert.match(source, /async function Yn\(t,e,r\)/);
+  assert.match(source, /async function Yn\(t,e,env\)/);
 });
