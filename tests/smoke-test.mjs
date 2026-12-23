@@ -16,7 +16,7 @@ test("missing D1 binding fails closed with a controlled response", async () => {
 test("loader authentication uses a Cloudflare secret, never the legacy password", async () => {
   const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /hr\s*=\s*["\x27]ESKIMI["\x27]/);
-  assert.match(source, /r\.LOADER_PASSWORD/);
+  assert.match(source, /env\.LOADER_PASSWORD/);
   assert.match(source, /LOADER_PASSWORD.*minimum 16 characters/);
   assert.match(source, /async function Yn\(t,e,env\)/);
 });
