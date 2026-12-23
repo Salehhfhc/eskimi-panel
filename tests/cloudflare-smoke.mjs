@@ -9,12 +9,13 @@ assert.equal(base.password, "", "Worker URL must not include credentials.");
 assert.equal(base.search, "", "Worker URL must not include query parameters.");
 assert.equal(base.hash, "", "Worker URL must not include a fragment.");
 
-const healthUrl = new URL("/healthz", base);
+const healthUrl = new URL("/_eskimi/health", base);
 const health = await fetch(healthUrl, { redirect: "manual", signal: AbortSignal.timeout(15000) });
 assert.equal(health.status, 200, `/healthz returned HTTP ${health.status}`);
 assert.match(health.headers.get("content-type") || "", /application\/json/i);
 const healthBody = await health.json();
-assert.equal(healthBody.ok, true, "/healthz did not report ok=true");
+assert.equal(healthBody.ok, true, "/_eskimi/health did not report ok=true");
+assert.equal(healthBody.d1, "ok", "D1 query did not succeed");
 
 const panelUrl = new URL("/panel", base);
 const panel = await fetch(panelUrl, { redirect: "manual", signal: AbortSignal.timeout(15000) });
