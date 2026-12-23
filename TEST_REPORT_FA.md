@@ -2,7 +2,7 @@
 
 ## تست‌های خودکار GitHub Actions
 - `node --check worker.js` — موفق.
-- `node --test tests/smoke-test.mjs` — موفق؛ ۱۸ تست از ۱۸ تست، شامل Loader، نشست امضاشده مدیر، ضد XSS، کنترل API خصوصی، چرخش IP و Workflow همگام‌سازی.
+- `node --test tests/smoke-test.mjs` — موفق؛ ۱۹ تست از ۱۹ تست، شامل Loader، نشست امضاشده مدیر، ضد XSS، کنترل API خصوصی، چرخش IP و Workflow همگام‌سازی.
 - بررسی URLهای Worker — موفق؛ آدرس‌های مخزن قدیمی در مسیرهای داده‌ای باقی نمانده‌اند و مسیر دانلود به `worker.js` اشاره می‌کند.
 - اجرای موفق CI روی آخرین نسخهٔ شاخه: [51375259128](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51369977826).
 
@@ -63,3 +63,7 @@
 ## Tailwind و SRI
 - [CI Worker validation](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375259128) موفق شد: ۱۸ تست، ساختار upstream، SRI، checksum و URLها.
 - [Workflow vendoring Tailwind](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375029585) فایل 3.4.17 را با hash ثبت‌شده دریافت، تأیید و در شاخه commit کرد.
+
+
+## آزمون محیط واقعی
+- Workflow دستی `Cloudflare live smoke test` اضافه شد؛ با URL Worker، `/healthz` و قفل Loader را در محیط واقعی بررسی می‌کند. تا زمان فراهم‌شدن URL استقرار، این تست اجرا نشده است.
