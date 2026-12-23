@@ -639,7 +639,12 @@ test("Pages placement patches preserve all existing binding and runtime config f
   const cleared = buildPagesPatchBody(existing, {}).deployment_configs.production;
   assert.equal(JSON.stringify(cleared.placement), "{}");
   assert.throws(
-    () => buildPagesPatchBody({ production: { vars: { API_KEY: { type: "secret_text", text: "[redacted]" } } } }, null),
+    () => buildPagesPatchBody({ production: { compatibility_date: "2025-11-01" } }, target),
+    /required D1 binding 'DB'/,
+    "Pages placement updates must refuse to drop the required D1 binding"
+  );
+  assert.throws(
+    () => buildPagesPatchBody({ production: { d1_databases: [{ binding: "DB", database_id: "d1-id" }], vars: { API_KEY: { type: "secret_text", text: "[redacted]" } } } }, null),
     /Cannot safely preserve redacted Pages secret/,
     "Pages redeploy must fail closed instead of wiping unreadable secret values"
   );
