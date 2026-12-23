@@ -53,3 +53,7 @@
 - گزارش `DEPENDENCIES_AND_LICENSES_FA.md` نسخه و مجوز کتابخانه‌های CDN و وضعیت مجوز ProxyAtlas را ثبت می‌کند.
 - مخزن ProxyAtlas در زمان بررسی مجوز اعلام‌شده نداشت؛ داده‌های آن در مخزن ESKIMI کپی نمی‌شوند و بازنشرشان بدون مجوز توصیه نمی‌شود.
 - کتابخانه‌های CDN نسخهٔ ثابت دارند، اما SRI/میزبانی داخلی و تست مرورگر واقعی هنوز انجام نشده‌اند.
+
+
+## دارایی‌های vendored
+- `assets/vendor/tailwindcss-3.4.17.min.js` با SHA-384 تطبیق داده شد و `third_party/licenses/tailwindcss-MIT.txt` همراه آن ثبت شد.
