@@ -6365,7 +6365,7 @@ if (err && err.name === 'AbortError') return;
 if (reqId !== tgProxyStatusRequestId) return;
 if (!isSilent && loadingEl) {
 setTgProxyActiveView('loading');
-loadingEl.innerHTML = '<div class="text-xs text-red-500 font-bold">\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0627\u0637\u0644\u0627\u0639\u0627\u062A: ' + (err.message || '\u0646\u0627\u0634\u0646\u0627\u062E\u062A\u0647') + '</div>';
+loadingEl.innerHTML = '<div class="text-xs text-red-500 font-bold">\u062E\u0637\u0627 \u062F\u0631 \u0628\u0627\u0631\u06AF\u0630\u0627\u0631\u06CC \u0627\u0637\u0644\u0627\u0639\u0627\u062A: ' + eskimiEscapeHtml(err.message || '\u0646\u0627\u0634\u0646\u0627\u062E\u062A\u0647') + '</div>';
 }
 } finally {
 if (tgProxyAbortController === controller) {
@@ -6875,9 +6875,9 @@ if (ev && ev.isTrusted && typeof window.zeusPulseClass === 'function') window.ze
 hiddenInput.value = regValue;
 submitBtn.disabled = false;
 };
-btn.innerHTML = '<div class="hidden md:block text-center font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate px-1 whitespace-nowrap overflow-hidden" title="' + reg.id + '">' + reg.id + '</div>' +
-'<div class="flex justify-center items-center gap-1.5 min-w-0 px-1"><span class="text-sm shrink-0">' + reg.emoji + '</span> <span class="truncate">' + reg.country + '</span></div>' +
-'<div class="text-center truncate px-1 min-w-0" title="' + reg.location + '">' + reg.location + '</div>';
+btn.innerHTML = '<div class="hidden md:block text-center font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate px-1 whitespace-nowrap overflow-hidden" title="' + eskimiEscapeHtml(reg.id) + '">' + eskimiEscapeHtml(reg.id) + '</div>' +
+'<div class="flex justify-center items-center gap-1.5 min-w-0 px-1"><span class="text-sm shrink-0">' + eskimiEscapeHtml(reg.emoji) + '</span> <span class="truncate">' + eskimiEscapeHtml(reg.country) + '</span></div>' +
+'<div class="text-center truncate px-1 min-w-0" title="' + eskimiEscapeHtml(reg.location) + '">' + eskimiEscapeHtml(reg.location) + '</div>';
 list.appendChild(btn);
 });
 if (shouldSlide && typeof window.zeusReveal === 'function') {
