@@ -49,6 +49,7 @@ try {
     await loaderForm.locator('input[name="password"]').fill(password);
     await loaderForm.locator("button").click();
     await loaderForm.waitFor({ state: "detached", timeout: 30000 });
+    assert.equal(new URL(page.url()).origin, base.origin, "Loader login must not redirect to another origin");
     assert.equal(await page.locator('form[action="/loader-unlock"]').count(), 0, "Loader login did not unlock the panel");
     await page.waitForLoadState("domcontentloaded", { timeout: 30000 });
     await page.waitForTimeout(3000);
