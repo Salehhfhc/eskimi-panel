@@ -83,6 +83,10 @@ test("asset mirror seeds runtime assets on main updates and validates source sha
   assert.ok(workflow.includes("for file in ips.txt vip-list; do"));
   assert.ok(workflow.includes("for dir in proxy proxy_vip; do"));
   assert.ok(workflow.includes("Required runtime asset is empty: $file"));
+  assert.ok(workflow.includes("node tests/asset-mirror-check.mjs"));
+  const assetCheck = await readFile(new URL("./asset-mirror-check.mjs", import.meta.url), "utf8");
+  assert.match(assetCheck, /JSON\.parse/);
+  assert.match(assetCheck, /proxy_vip/);
   assert.ok(workflow.includes("git add -A --"));
 });
 
