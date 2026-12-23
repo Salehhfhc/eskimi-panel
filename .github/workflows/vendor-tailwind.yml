@@ -8,6 +8,7 @@ on:
       - independence/mirror-eskimi-assets
     paths:
       - worker.js
+      - SHA256SUMS.txt
       - CDN_INTEGRITY.json
       - scripts/vendor-tailwind.mjs
       - .github/workflows/vendor-tailwind.yml
@@ -16,8 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: vendor-tailwind-${{ github.ref }}
-  cancel-in-progress: true
+  group: eskimi-assets-mirror
+  cancel-in-progress: false
 
 jobs:
   vendor:
@@ -45,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/vendor/tailwindcss-3.4.17.min.js
+          git add assets/vendor/tailwindcss-3.4.17.min.js third_party/licenses/tailwindcss-MIT.txt
           if git diff --cached --quiet; then
             echo "Tailwind vendor asset is already current."
           else
