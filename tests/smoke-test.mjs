@@ -1,4 +1,5 @@
 import test from "node:test";
+import vm from "node:vm";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker from "../worker.js";
@@ -90,4 +91,26 @@ test("private API handler keeps panel-session authorization before sensitive rou
   assert.ok(authGuard >= 0, "API authorization guard must exist");
   assert.ok(sensitiveRoute > authGuard, "sensitive API routes must be declared after authorization guard");
   assert.match(source, /panel_session=.*HttpOnly; Secure; SameSite=Lax/);
+});
+
+test("configured IP rotation interval is deterministic within a time bucket and balanced across families", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function eskimiHash32(");
+  const end = source.indexOf("async function Zt(", start);
+  assert.ok(start >= 0 && end > start, "rotation helper must be present before the IP resolver");
+  const helpers = source.slice(start, end);
+  const { eskimiRotateIps } = vm.runInNewContext(`${helpers};({ eskimiRotateIps })`);
+  const data = {
+    ips: ["192.0.2.1", "192.0.2.2", "192.0.2.3", "192.0.2.4"],
+    ipv6: ["2001:db8::1", "2001:db8::2", "2001:db8::3", "2001:db8::4"],
+    domains: ["a.example", "b.example", "c.example", "d.example"]
+  };
+  const first = eskimiRotateIps(data, "mixed", 6, "alice", 100);
+  const repeat = eskimiRotateIps(data, "mixed", 6, "alice", 100);
+  assert.equal(JSON.stringify(first), JSON.stringify(repeat), "same user and interval must produce a stable list");
+  assert.equal(new Set(first).size, 6, "selected endpoints must be unique");
+  assert.equal(first.filter(x => x.startsWith("192.0.2.")).length, 2);
+  assert.equal(first.filter(x => x.startsWith("2001:db8:")).length, 2);
+  assert.equal(first.filter(x => x.endsWith(".example")).length, 2);
+  assert.match(source, /Number\(t\.rotate_time\)/, "resolver must consume the configured interval");
 });
