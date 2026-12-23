@@ -537,12 +537,18 @@ test("Pages placement patch preserves existing D1 and Durable Object bindings", 
     r2_buckets: [{ binding: "FILES", bucket_name: "files" }],
     services: [{ binding: "API", service: "api-worker" }],
     queues: [{ binding: "EVENTS", queue: "events" }],
-    analytics_engine_datasets: [{ binding: "METRICS", dataset: "metrics" }]
+    analytics_engine_datasets: [{ binding: "METRICS", dataset: "metrics" }],
+    vars: { PUBLIC_HOSTNAME: { type: "plain_text", value: "panel.example" } },
+    env_vars: { HTTP_TRANSPORTS: { type: "plain_text", value: "true" } }
   };
   const placement = { mode: "smart" };
   const result = buildPagesPatchBody({ production }, placement);
   const actual = JSON.parse(JSON.stringify(result.deployment_configs.production));
   assert.deepEqual(actual, { ...production, placement });
+  assert.throws(
+    () => buildPagesPatchBody({ production: { env_vars: { SECRET: { type: "secret_text" } } } }, placement),
+    /redacted Pages secret/
+  );
 });
 
 
