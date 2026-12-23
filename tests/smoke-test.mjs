@@ -482,3 +482,29 @@ test("live Cloudflare smoke workflow requires an explicit HTTPS Worker URL", asy
   assert.ok(script.includes('healthBody.ok, true'));
   assert.ok(script.includes('panelHtml.includes("loader-unlock")'));
 });
+
+
+test("public ESKIMI health endpoint performs a D1 query without exposing internals", async () => {
+  const ctx = { waitUntil() {} };
+  const DB = {
+    prepare(sql) {
+      assert.equal(sql, "SELECT 1 AS ok");
+      return { async first() { return { ok: 1 }; } };
+    }
+  };
+  const response = await worker.fetch(new Request("https://example.test/_eskimi/health"), { DB }, ctx);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, d1: "ok" });
+
+  const brokenDb = {
+    prepare() { return { async first() { throw new Error("private D1 details must not leak"); } }; }
+  };
+  const failed = await worker.fetch(new Request("https://example.test/_eskimi/health"), { DB: brokenDb }, ctx);
+  assert.equal(failed.status, 503);
+  assert.deepEqual(await failed.json(), { ok: false, d1: "error" });
+
+  const wrongMethod = await worker.fetch(new Request("https://example.test/_eskimi/health", { method: "POST" }), { DB }, ctx);
+  assert.equal(wrongMethod.status, 405);
+  const missingDb = await worker.fetch(new Request("https://example.test/_eskimi/health"), {}, ctx);
+  assert.equal(missingDb.status, 500);
+});
