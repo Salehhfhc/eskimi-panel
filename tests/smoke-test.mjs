@@ -21,3 +21,29 @@ test("loader authentication uses a Cloudflare secret, never the legacy password"
   assert.match(source, /LOADER_PASSWORD.*minimum 16 characters/);
   assert.match(source, /async function Yn\(t,e,env\)/);
 });
+
+test("loader secret protects panel and validates a session cookie", async () => {
+  const env = { LOADER_PASSWORD: "test-loader-password-2026" };
+  const ctx = { waitUntil() {} };
+  const missingSecret = await worker.fetch(new Request("https://example.test/panel"), {}, ctx);
+  assert.equal(missingSecret.status, 503);
+
+  const locked = await worker.fetch(new Request("https://example.test/panel"), env, ctx);
+  assert.equal(locked.status, 401);
+
+  const form = new FormData();
+  form.set("password", env.LOADER_PASSWORD);
+  const login = await worker.fetch(new Request("https://example.test/loader-unlock", {
+    method: "POST",
+    body: form
+  }), env, ctx);
+  assert.equal(login.status, 302);
+  const cookie = login.headers.get("set-cookie");
+  assert.match(cookie || "", /^eskimi_loader=/);
+
+  const unlocked = await worker.fetch(new Request("https://example.test/panel", {
+    headers: { Cookie: cookie.split(";")[0] }
+  }), env, ctx);
+  assert.notEqual(unlocked.status, 401);
+  assert.notEqual(unlocked.status, 503);
+});
