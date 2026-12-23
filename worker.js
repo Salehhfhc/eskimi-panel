@@ -1356,6 +1356,18 @@ showToast(msgStr, 'error');
 } else { showToast(msgStr, 'success'); }
 };
 `,ur=`
+function eskimiEscapeHtml(value) {
+return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+switch (char) {
+case '&': return '&amp;';
+case '<': return '&lt;';
+case '>': return '&gt;';
+case '"': return '&quot;';
+case "'": return '&#39;';
+default: return char;
+}
+});
+}
 function getFlagEmoji(countryCode) {
 if (!countryCode) return '<span class="eskimi-flag-globe">\u{1F310}</span>';
 if (String(countryCode).trim().toUpperCase() === 'SMART') {
@@ -5933,7 +5945,7 @@ if (startOnFirstConnectCheck) startOnFirstConnectCheck.checked = false;
 }
 }
 function toggleUpdateModal(show, version = '') {
-if (show && version) document.getElementById('update-modal-text').innerHTML = '\u0646\u0633\u062E\u0647 \u062C\u062F\u06CC\u062F (<b>v' + version + '</b>) \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A.<br>\u0627\u06AF\u0631 \u0622\u067E\u062F\u06CC\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u0639\u0645\u0644 \u0646\u06A9\u0631\u062F \u0644\u0637\u0641\u0627 \u0627\u0632 \u0631\u0628\u0627\u062A \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u06CC\u062F.';
+if (show && version) document.getElementById('update-modal-text').innerHTML = '\u0646\u0633\u062E\u0647 \u062C\u062F\u06CC\u062F (<b>v' + eskimiEscapeHtml(version) + '</b>) \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A.<br>\u0627\u06AF\u0631 \u0622\u067E\u062F\u06CC\u062A \u062E\u0648\u062F\u06A9\u0627\u0631 \u0639\u0645\u0644 \u0646\u06A9\u0631\u062F \u0644\u0637\u0641\u0627 \u0627\u0632 \u0631\u0628\u0627\u062A \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u06CC\u062F.';
 setModalState('update-modal', show);
 }
 async function createDirectUser(btn) {
@@ -7352,7 +7364,7 @@ let errorText = data.error;
 if (errorText.toLowerCase().includes('d1') && (errorText.toLowerCase().includes('limit') || errorText.toLowerCase().includes('exceeded'))) {
 errorText = '\u0633\u0647\u0645\u06CC\u0647 \u062F\u06CC\u062A\u0627\u0628\u06CC\u0633 \u0634\u0645\u0627 \u062A\u0645\u0627\u0645 \u0634\u062F\u0647 \u0648 \u0633\u0627\u0639\u062A 3:30 \u062F\u0631\u0633\u062A \u0645\u06CC\u200C\u0634\u0648\u062F';
 }
-document.getElementById('loading-state').innerHTML = '<span class="text-red-500 font-bold px-4 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg inline-block">\u274C ' + errorText + '</span>';
+document.getElementById('loading-state').innerHTML = '<span class="text-red-500 font-bold px-4 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg inline-block">\u274C ' + eskimiEscapeHtml(errorText) + '</span>';
 document.getElementById('loading-state').classList.remove('hidden');
 document.getElementById('users-table-container').classList.add('hidden');
 document.getElementById('empty-state').classList.add('hidden');
@@ -7615,6 +7627,7 @@ if (wasMobileSelHidden && typeof window.zeusReveal === 'function') window.zeusRe
 let proxyFlagCache = {};
 try { proxyFlagCache = JSON.parse(localStorage.getItem('proxy_flag_cache_v2') || '{}'); } catch(e) {}
 tbody.innerHTML = users.map(user => {
+const safeUsernameHtml = eskimiEscapeHtml(user.username);
 let daysRemaining = '\u0646\u0627\u0645\u062D\u062F\u0648\u062F';
 let daysPercent = 100;
 let isTimerPending = false;
@@ -7814,7 +7827,7 @@ const effectiveDirectIata = activePanelIso !== undefined ? activePanelIso : (use
 if (effectiveDirectIata) {
 const iata = effectiveDirectIata.toUpperCase();
 const flag = typeof getFlagEmoji === 'function' ? getFlagEmoji(iata) : '<span class="eskimi-flag-globe">\u{1F310}</span>';
-const directTitle = iata === 'SMART' ? '\u0645\u0633\u062A\u0642\u06CC\u0645 (\u0647\u0648\u0634\u0645\u0646\u062F/\u062E\u0648\u062F\u06A9\u0627\u0631)' : ('\u0645\u0633\u062A\u0642\u06CC\u0645 (\u067E\u0646\u0644): ' + iata);
+const directTitle = iata === 'SMART' ? '\u0645\u0633\u062A\u0642\u06CC\u0645 (\u0647\u0648\u0634\u0645\u0646\u062F/\u062E\u0648\u062F\u06A9\u0627\u0631)' : ('\u0645\u0633\u062A\u0642\u06CC\u0645 (\u067E\u0646\u0644): ' + eskimiEscapeHtml(iata));
 allFlagsHtml.push('<span title="' + directTitle + '" class="leading-none flex items-center justify-center">' + flag + '</span>');
 } else {
 allFlagsHtml.push('<span title="\u0645\u0633\u062A\u0642\u06CC\u0645 (\u0647\u0648\u0634\u0645\u0646\u062F/\u062F\u06CC\u0641\u0627\u0644\u062A)" class="leading-none flex items-center justify-center"><span class="eskimi-flag-globe">\u{1F310}</span></span>');
@@ -7825,13 +7838,13 @@ proxyList.forEach(item => {
 const targetProxy = typeof item === 'object' && item !== null ? item.proxy : item;
 const targetCountry = typeof item === 'object' && item !== null ? item.country : null;
 if (targetCountry && typeof getFlagEmoji === 'function') {
-allFlagsHtml.push('<span title="\u067E\u0631\u0648\u06A9\u0633\u06CC: ' + targetCountry + '" class="leading-none flex items-center justify-center">' + getFlagEmoji(targetCountry) + '</span>');
+allFlagsHtml.push('<span title="\u067E\u0631\u0648\u06A9\u0633\u06CC: ' + eskimiEscapeHtml(targetCountry) + '" class="leading-none flex items-center justify-center">' + getFlagEmoji(targetCountry) + '</span>');
 } else {
 const cachedFlag = proxyFlagCache[targetProxy];
 if (cachedFlag && typeof cachedFlag === 'string' && /^[a-zA-Z]{2}$/.test(cachedFlag) && typeof getFlagEmoji === 'function') {
 allFlagsHtml.push('<span title="\u067E\u0631\u0648\u06A9\u0633\u06CC \u0627\u062E\u062A\u0635\u0627\u0635\u06CC" class="leading-none flex items-center justify-center">' + getFlagEmoji(cachedFlag) + '</span>');
 } else {
-allFlagsHtml.push('<span data-proxy="' + targetProxy + '" title="\u067E\u0631\u0648\u06A9\u0633\u06CC \u0646\u0627\u0645\u0634\u062E\u0635" class="async-proxy-flag leading-none flex items-center justify-center">\u23F3</span>');
+allFlagsHtml.push('<span data-proxy="' + eskimiEscapeHtml(targetProxy) + '" title="\u067E\u0631\u0648\u06A9\u0633\u06CC \u0646\u0627\u0645\u0634\u062E\u0635" class="async-proxy-flag leading-none flex items-center justify-center">\u23F3</span>');
 }
 }
 });
@@ -7940,14 +7953,14 @@ else if (totalConfigs > 20) configColorClass = 'bg-emerald-100 text-emerald-700 
 let configsCountHtml = '<span class="inline-flex items-center justify-center min-w-[28px] px-2 h-6 text-xs font-black rounded-md shadow-sm ' + configColorClass + '" dir="ltr">' + totalConfigs + '</span>';
 const unameLen = String(user.username || '').length;
 const mobileUnameSize = unameLen > 22 ? 'text-[9.5px]' : (unameLen > 16 ? 'text-[10.5px]' : (unameLen > 10 ? 'text-[11.5px]' : 'text-[13px]'));
-return '<tr class="group transition-all drop-shadow-sm bg-white dark:bg-amoled-card md:bg-white/40 md:dark:bg-amoled-card/40 block md:table-row mb-2.5 md:mb-0 border border-gray-200 dark:border-amoled-border md:border-none rounded-xl md:rounded-none overflow-visible md:overflow-hidden relative shadow-sm md:shadow-none" data-username="' + user.username + '">' +
+return '<tr class="group transition-all drop-shadow-sm bg-white dark:bg-amoled-card md:bg-white/40 md:dark:bg-amoled-card/40 block md:table-row mb-2.5 md:mb-0 border border-gray-200 dark:border-amoled-border md:border-none rounded-xl md:rounded-none overflow-visible md:overflow-hidden relative shadow-sm md:shadow-none" data-username="' + safeUsernameHtml + '">' +
 '<td class="block md:hidden p-2.5">' +
 '<div class="flex items-center justify-between gap-1.5 pb-2 border-b border-gray-100 dark:border-amoled-border mb-2">' +
 '<div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-hidden">' +
 '<input type="checkbox" name="select-user" value="' + encodeURIComponent(user.username) + '" onchange="onUserSelectChange(this)" ' + isChecked + ' class="w-4 h-4 rounded border-2 border-gray-300 dark:border-zinc-700 text-green-600 bg-white dark:bg-zinc-900 checked:bg-green-600 checked:border-green-600 focus:ring-green-500/50 focus:ring-offset-0 transition-all cursor-pointer flex-shrink-0 touch-manipulation" style="filter: none !important; accent-color: #16a34a !important;">' +
 (!isEffectivelyActive ? '<span class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.5)] flex-shrink-0"></span>' : (user.is_online === 1 ? '<span class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.5)] flex-shrink-0 animate-pulse"></span>' : '<span class="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-600 flex-shrink-0"></span>')) +
 '<div class="flex flex-col min-w-0 flex-initial">' +
-'<span class="font-black text-gray-900 dark:text-zinc-100 ' + mobileUnameSize + ' leading-tight truncate min-w-0">' + user.username + '</span>' +
+'<span class="font-black text-gray-900 dark:text-zinc-100 ' + mobileUnameSize + ' leading-tight truncate min-w-0">' + safeUsernameHtml + '</span>' +
 (!isEffectivelyActive ? '<div class="mt-1 flex items-center gap-1 flex-wrap">' + statusBadgeHtml + '</div>' : '') +
 '</div>' +
 '<div class="scale-[0.82] origin-right flex-shrink-0 [&>div]:!mt-0">' + locBadge + '</div>' +
@@ -8051,7 +8064,7 @@ return rowsHtml;
 statusBadgeHtml +
 (user.is_online === 1 ? '<span class="px-1 py-0 h-3.5 inline-flex items-center justify-center leading-none text-[9px] font-medium bg-green-600 text-white rounded animate-pulse" dir="rtl">' + user.online_count + '</span>' : '<span class="px-1 py-0 h-3.5 inline-flex items-center justify-center leading-none text-[9px] font-medium bg-gray-200 text-gray-600 dark:bg-zinc-800 dark:text-zinc-400 rounded">\u0622\u0641\u0644\u0627\u06CC\u0646</span>') +
 '</div>' +
-'<span class="font-bold text-gray-900 dark:text-zinc-100 text-xs truncate max-w-full pt-0.5 leading-normal">' + user.username + '</span>' +
+'<span class="font-bold text-gray-900 dark:text-zinc-100 text-xs truncate max-w-full pt-0.5 leading-normal">' + safeUsernameHtml + '</span>' +
 locBadge +
 '</div>' +
 '</td>' +
@@ -12103,7 +12116,7 @@ const flag = getFlagEmoji(u.user_proxy_iata);
 const iataUp = u.user_proxy_iata.toUpperCase();
 flagContainer.innerHTML = iataUp === 'SMART'
 ? '<span class="inline-flex items-center justify-center gap-1.5">' + flag + '<span class="text-base">\u062E\u0648\u062F\u06A9\u0627\u0631</span></span>'
-: (flag + " " + iataUp);
+: (flag + " " + eskimiEscapeHtml(iataUp));
 flagContainer.style.display = 'block';
 } else if (u.user_socks5 || u.user_proxy_ip) {
 flagContainer.style.display = 'block';
