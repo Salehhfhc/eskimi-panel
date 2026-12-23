@@ -17,14 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout panel
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           ref: main
       - name: Fetch upstream ESKIMI assets
         run: |
           git clone --depth 1 https://github.com/Salehhfhc/eskimi.git /tmp/eskimi-upstream
           cd "$GITHUB_WORKSPACE"
-          files="ips.txt ip6.txt dom.txt ech-doh.txt ech-tcp.txt ech-udp.txt ech_dns.txt ech_dom.txt message.txt version.txt ads.html ads_desktop.html ads_mobile.html eskimi-relay.sh eskimi-scanner.txt"
+          files="ips.txt ip6.txt dom.txt ech-doh.txt ech-tcp.txt ech-udp.txt ech_dns.txt ech_dom.txt message.txt version.txt vip-list ads.html ads_desktop.html ads_mobile.html eskimi-relay.sh eskimi-scanner.txt"
           for file in $files; do
             if [ ! -f "/tmp/eskimi-upstream/$file" ]; then
               echo "::error::Missing required upstream asset: $file"
@@ -32,7 +32,7 @@ jobs:
             fi
             cp "/tmp/eskimi-upstream/$file" "$file"
           done
-          for dir in proxy proxy_vip vip-list; do
+          for dir in proxy proxy_vip; do
             if [ ! -d "/tmp/eskimi-upstream/$dir" ]; then
               echo "::error::Missing required upstream directory: $dir"
               exit 1
