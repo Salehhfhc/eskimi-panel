@@ -13,7 +13,7 @@
 | flag-icons | 7.3.2 | MIT | https://github.com/lipis/flag-icons |
 | Three.js | r128 | MIT | https://github.com/mrdoob/three.js |
 
-نسخه‌ها در URLهای CDN مشخص‌اند؛ Tailwind نیز به `3.4.17` پین شد. برای پنج وابستگی دیگر SRI و `crossorigin=anonymous` فعال شده و CI محتوای واقعی CDN را با `CDN_INTEGRITY.json` تطبیق می‌دهد. پاسخ CDN مربوط به Tailwind هدر CORS ندارد؛ بنابراین SRI مرورگر روی آن قابل اعمال نیست و فقط checksum آن در CI کنترل می‌شود. فایل‌ها هنوز داخل مخزن vendoring نشده‌اند؛ فونت‌ها و SVGهای بارشده از داخل CSS نیز پوشش مستقیم SRI ندارند. مرحلهٔ سخت‌سازی باقی‌مانده، میزبانی داخلی Tailwind و منابع وابستهٔ CSS است.
+نسخه‌ها در URLهای CDN مشخص‌اند. Tailwind Play CDN با نسخهٔ `3.4.17` هنگام همگام‌سازی در `assets/vendor/` ذخیره و از مخزن خود پروژه سرو می‌شود؛ برای آن و پنج وابستگی دیگر SRI و `crossorigin=anonymous` فعال است. `CDN_INTEGRITY.json` و CI هش SHA-384 منبع را کنترل می‌کنند و `asset-mirror-check.mjs` فایل vendored را پیش از commit بررسی می‌کند. فونت‌ها و SVGهای بارشده از داخل CSS همچنان وابستگی خارجی‌اند و SRI مستقیم جداگانه ندارند.
 
 ## منبع دادهٔ پروکسی عمومی
 
@@ -30,8 +30,9 @@
 
 ## یکپارچگی CDN
 - هش‌های SHA-384 در `CDN_INTEGRITY.json` ثبت شده‌اند.
-- `scripts/verify-cdn-integrity.mjs` در CI محتوای واقعی هر URL را دانلود و با manifest تطبیق می‌دهد.
-- پنج منبع دارای CORS با SRI در تگ‌های HTML محافظت می‌شوند؛ Tailwind به دلیل نبود هدر CORS فقط در CI hash-check می‌شود.
+- `scripts/verify-cdn-integrity.mjs` در CI محتوای upstream را دانلود و با manifest تطبیق می‌دهد.
+- هر شش فایل JS/CSS با SRI محافظت می‌شوند؛ Tailwind ابتدا در مخزن vendoring می‌شود تا محدودیت CORS منبع اصلی دور زده شود.
+- `tests/asset-mirror-check.mjs` hash فایل Tailwind vendored و وجود مجوز MIT را قبل از commit بررسی می‌کند.
 
 ## GitHub Actions
 
