@@ -433,8 +433,8 @@ test("Cloudflare redeploy preserves existing runtime metadata", async () => {
   for (const key of ["limits", "logpush", "tail_consumers", "observability", "cache_options", "tags", "usage_model", "containers", "code_update_strategy"]) {
     assert.equal(JSON.stringify(metadata[key]), JSON.stringify(settings[key]), `redeploy must preserve ${key}`);
   }
-  assert.deepEqual(metadata.placement, settings.placement);
-  assert.deepEqual(metadata.migrations, migrations);
+  assert.equal(JSON.stringify(metadata.placement), JSON.stringify(settings.placement));
+  assert.equal(JSON.stringify(metadata.migrations), JSON.stringify(migrations));
   const override = createWorkerUploadMetadata("worker-v3.js", [], settings, { mode: "targeted", target: [{ region: "weur" }] });
-  assert.deepEqual(override.placement, { mode: "targeted", target: [{ region: "weur" }] });
+  assert.equal(JSON.stringify(override.placement), JSON.stringify({ mode: "targeted", target: [{ region: "weur" }] }));
 });
