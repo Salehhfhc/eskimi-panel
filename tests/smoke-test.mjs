@@ -78,12 +78,12 @@ test("auto-update and source download use the new worker.js filename", async () 
 
 test("asset mirror seeds runtime assets on main updates and validates source shapes", async () => {
   const workflow = await readFile(new URL("../.github/workflows/mirror-eskimi-assets.yml", import.meta.url), "utf8");
-  assert.match(workflow, /push:\\n\\s+branches: \\[main\\]/);
-  assert.match(workflow, /files="[^"]*vip-list/);
-  assert.match(workflow, /for file in ips\\.txt vip-list; do/);
-  assert.match(workflow, /for dir in proxy proxy_vip; do/);
+  assert.ok(workflow.includes("  push:\n    branches: [main]"));
+  assert.ok(workflow.includes("vip-list ads.html"));
+  assert.ok(workflow.includes("for file in ips.txt vip-list; do"));
+  assert.ok(workflow.includes("for dir in proxy proxy_vip; do"));
   assert.ok(workflow.includes("Required runtime asset is empty: $file"));
-  assert.match(workflow, /git add -A --/);
+  assert.ok(workflow.includes("git add -A --"));
 });
 
 
