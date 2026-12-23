@@ -447,7 +447,8 @@ test("Cloudflare redeploy preserves existing runtime metadata", async () => {
 
 test("external UI and connectivity URLs are version-pinned and HTTPS-only", async () => {
   const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
-  assert.ok(source.includes("https://cdn.tailwindcss.com/3.4.17"));
+  assert.ok(source.includes("https://cdn.jsdelivr.net/gh/Salehhfhc/eskimi-panel@main/assets/vendor/tailwindcss-3.4.17.min.js"));
+  assert.ok(!source.includes("https://cdn.tailwindcss.com/3.4.17"), "Tailwind must be served from the project mirror at runtime");
   assert.ok(!source.includes('https://cdn.tailwindcss.com"'), "unversioned Tailwind CDN must not return");
   assert.ok(source.includes("https://www.gstatic.com/generate_204"));
   assert.ok(!source.includes("http://www.gstatic.com/generate_204"));
