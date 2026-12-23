@@ -31,25 +31,7 @@ jobs:
           cd /tmp/eskimi-upstream
           node /tmp/asset-mirror-check.mjs
       - name: Calculate CDN integrity hashes
-        run: |
-          node --input-type=module <<'NODE'
-          import { createHash } from "node:crypto";
-          const urls = [
-            "https://cdn.tailwindcss.com/3.4.17",
-            "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js",
-            "https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js",
-            "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css",
-            "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/css/flag-icons.min.css",
-            "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-          ];
-          for (const url of urls) {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`CDN fetch failed: ${url} (HTTP ${response.status})`);
-            const bytes = Buffer.from(await response.arrayBuffer());
-            const digest = createHash("sha384").update(bytes).digest("base64");
-            console.log(`${url} sha384-${digest} bytes=${bytes.length}`);
-          }
-          NODE
+        run: node scripts/calculate-cdn-integrity.mjs
       - name: Calculate Worker checksum
         run: sha256sum worker.js
       - name: Verify Worker checksum
