@@ -16,5 +16,5 @@ npx wrangler secret put LOADER_PASSWORD
 
 ## محدودیت‌های صادقانه
 - `aradava/proxy-atlas` به دلیل روشن نبودن مجوز بازنشر، کپی نشده است.
-- CDNهای عمومی UI هنوز خارجی‌اند.
+- Tailwind در مخزن vendoring می‌شود و JS/CSSهای ثابت با SRI کنترل می‌شوند؛ فونت‌ها و SVGهای وابسته به CSS هنوز خارجی‌اند.
 - تست واقعی Cloudflare با Bindingهای عملیاتی هنوز باید در محیط مقصد اجرا شود.
