@@ -708,3 +708,38 @@ test("Loader unlock rate limit blocks repeated failures and clears after success
   assert.ok(unlockBlock.includes("eskimiRecordLoaderFailure"));
   assert.ok(unlockBlock.includes('"Retry-After"'));
 });
+
+
+test("Loader login rate-limits repeated failures per client IP", async () => {
+  const env = { DB: {}, LOADER_PASSWORD: "test-loader-password-2026" };
+  const ctx = { waitUntil() {} };
+  const ip = "198.51.100.201";
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const form = new FormData();
+    form.set("password", "incorrect-password");
+    const response = await worker.fetch(new Request("https://example.test/loader-unlock", {
+      method: "POST",
+      headers: { "CF-Connecting-IP": ip },
+      body: form
+    }), env, ctx);
+    assert.equal(response.status, 401, `attempt ${attempt + 1} should be rejected normally`);
+  }
+  const blockedForm = new FormData();
+  blockedForm.set("password", "incorrect-password");
+  const blocked = await worker.fetch(new Request("https://example.test/loader-unlock", {
+    method: "POST",
+    headers: { "CF-Connecting-IP": ip },
+    body: blockedForm
+  }), env, ctx);
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+
+  const otherForm = new FormData();
+  otherForm.set("password", env.LOADER_PASSWORD);
+  const otherIp = await worker.fetch(new Request("https://example.test/loader-unlock", {
+    method: "POST",
+    headers: { "CF-Connecting-IP": "198.51.100.202" },
+    body: otherForm
+  }), env, ctx);
+  assert.equal(otherIp.status, 302, "rate limit must be isolated by client IP");
+});
