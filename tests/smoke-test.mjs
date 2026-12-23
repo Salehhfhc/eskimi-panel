@@ -480,6 +480,8 @@ test("live Cloudflare smoke workflow requires an explicit HTTPS Worker URL", asy
   assert.ok(workflow.includes("node tests/cloudflare-smoke.mjs"));
   assert.ok(script.includes('base.protocol, "https:"'));
   assert.ok(script.includes('healthBody.ok, true'));
+  assert.ok(script.includes('healthBody.d1, "ok"'));
+  assert.ok(script.includes('new URL("/_eskimi/health", base)'));
   assert.ok(script.includes('panelHtml.includes("loader-unlock")'));
 });
 
