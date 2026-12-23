@@ -78,8 +78,8 @@ test("auto-update and source download use the new worker.js filename", async () 
 
 test("asset mirror includes all runtime directories and stages changed files safely", async () => {
   const workflow = await readFile(new URL("../.github/workflows/mirror-eskimi-assets.yml", import.meta.url), "utf8");
-  assert.match(workflow, /for dir in proxy proxy_vip vip-list; do/);
-  assert.doesNotMatch(workflow, /files="[^"]*vip-list/);
+  assert.match(workflow, /files="[^"]*\\bvip-list\\b/);
+  assert.match(workflow, /for dir in proxy proxy_vip; do/);
   assert.match(workflow, /git add -A --/);
 });
 
