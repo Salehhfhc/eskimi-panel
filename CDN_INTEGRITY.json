@@ -6,7 +6,8 @@
       "sri": true,
       "cors": true,
       "source_url": "https://cdn.tailwindcss.com/3.4.17",
-      "source_cors": false
+      "source_cors": false,
+      "local_path": "assets/vendor/tailwindcss-3.4.17.min.js"
     },
     {
       "url": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js",
