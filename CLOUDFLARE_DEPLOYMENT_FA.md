@@ -20,6 +20,8 @@
 
 به‌روزرسانی خودکار Worker، Bindingهای D1 و Durable Object و Secretهای شناخته‌شدهٔ `LOADER_PASSWORD`، `CF_TOKEN_ENCRYPTION_KEY` و `PROXY_SECRET` را حفظ می‌کند. اگر Secret جدیدی به کد اضافه شد، باید آن را نیز به فهرست حفظ Secretها در تابع نرمال‌سازی Bindingها اضافه و تست کنید.
 
+Workflowهای همگام‌سازی داده‌ها و vendoring برای commit خودکار به مجوز `contents: write` نیاز دارند. اگر Branch protection شاخهٔ `main` جلوی push ربات GitHub Actions را بگیرد، Workflow مربوط باید به ساخت Pull Request تغییر کند؛ تا آن زمان seed خودکار داده‌ها کامل نمی‌شود.
+
 ## ۲) ترتیب انتشار امن
 
 1. در محیط مقصد D1 database را به‌عنوان Binding با نام دقیق `DB` متصل کنید.
