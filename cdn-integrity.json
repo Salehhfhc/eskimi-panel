@@ -1,0 +1,33 @@
+[
+  {
+    "url": "https://cdn.tailwindcss.com/3.4.17",
+    "integrity": "sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K",
+    "sri": false,
+    "reason": "CDN response currently has no Access-Control-Allow-Origin header; integrity would fail in browsers."
+  },
+  {
+    "url": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js",
+    "integrity": "sha384-BSxuMLxX+FCbTdYec3TbXlnMGEEM2QXTFdtDaveen71o+jswm2J36+xFqp8k4VHM",
+    "sri": true
+  },
+  {
+    "url": "https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js",
+    "integrity": "sha384-CHvehSuS0IW8Qj9IlAETJXbHf/SEi62VXMgODXi9p3CC3NUIuThj1Y0uAFnl30VB",
+    "sri": true
+  },
+  {
+    "url": "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css",
+    "integrity": "sha384-Msg4vA+dMlGceTVAySThtI+13Iz0xL9HBixehPxtwyz69HyraW1QWhcuiIqRF9Rs",
+    "sri": true
+  },
+  {
+    "url": "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/css/flag-icons.min.css",
+    "integrity": "sha384-mEneSLan5jEffu+TOnGhf+aAynm+K7RzMB0ADBpwxjXcj8txXEQ4+6PqBePn5CoW",
+    "sri": true
+  },
+  {
+    "url": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+    "integrity": "sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu",
+    "sri": true
+  }
+]
