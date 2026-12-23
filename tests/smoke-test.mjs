@@ -401,11 +401,21 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
     /OLD_SECRET/,
     "redeploy must stop rather than silently delete an unknown secret"
   );
-  assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/);
+  assert.throws(() => Nr(existing, "token", "account", false, {}), /CF_TOKEN_ENCRYPTION_KEY/, "redeploy must not drop an existing encryption key binding");
   assert.throws(
     () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, PROXY_SECRET: env.PROXY_SECRET }),
     /CF_TOKEN_ENCRYPTION_KEY/,
     "redeploy must not drop an existing encryption key binding"
+  );
+  assert.throws(
+    () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, CF_TOKEN_ENCRYPTION_KEY: env.CF_TOKEN_ENCRYPTION_KEY }),
+    /PROXY_SECRET/,
+    "redeploy must not drop an existing Telegram proxy secret"
+  );
+  assert.throws(
+    () => Nr(existing, "token", "account", false, { CF_TOKEN_ENCRYPTION_KEY: env.CF_TOKEN_ENCRYPTION_KEY, PROXY_SECRET: env.PROXY_SECRET }),
+    /LOADER_PASSWORD/,
+    "redeploy must not drop the required Loader secret"
   );
   assert.throws(
     () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, CF_TOKEN_ENCRYPTION_KEY: env.CF_TOKEN_ENCRYPTION_KEY }),
