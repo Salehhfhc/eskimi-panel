@@ -521,6 +521,7 @@ test("live Cloudflare smoke workflow requires an explicit HTTPS Worker URL", asy
   assert.ok(browserScript.includes("CLOUDFLARE_LOADER_PASSWORD"));
   assert.ok(browserScript.includes("isIP(base.hostname)"));
   assert.ok(browserScript.includes("chromium.launch"));
+  assert.ok(browserScript.includes('loaderForm.waitFor({ state: "detached"'));
   assert.ok(browserScript.includes("SRI/CORS error"));
   assert.ok(script.includes('new URL("/_eskimi/health", base)'));
   assert.ok(script.includes('panelHtml.includes("loader-unlock")'));
