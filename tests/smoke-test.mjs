@@ -65,3 +65,29 @@ test("asset mirror includes all runtime directories and stages changed files saf
   assert.doesNotMatch(workflow, /files="[^"]*vip-list/);
   assert.match(workflow, /git add -A --/);
 });
+
+
+test("feature-parity guard: core ZEUS-class panel capabilities remain present", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const requiredCapabilities = [
+    "max_connections", "ip_limit", "limit_req", "auto_reset_vol_days",
+    "auto_reset_req_days", "start_on_first_connect", "first_connection_time",
+    "auto_rotate_ip", "auto_rotate_user_proxy", "proxy_vip", "dial_mode",
+    "advanced_frag", "cipher_suites", "tls_mask", "ech", "fingerprint",
+    "telegram-proxy", "ZEUS_XHTTP_DO", "update-placement",
+    "Subscription-Userinfo", "manifest.json", "serviceWorker.register",
+    "grayscale-active", "api/settings/bulk", "api/public-proxies"
+  ];
+  for (const capability of requiredCapabilities) {
+    assert.ok(source.includes(capability), `Missing panel capability marker: ${capability}`);
+  }
+});
+
+test("private API handler keeps panel-session authorization before sensitive routes", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const authGuard = source.indexOf("if(!await je.verifyApiAuth(t,r)");
+  const sensitiveRoute = source.indexOf('if(e.pathname==="/api/auto-update-setup"');
+  assert.ok(authGuard >= 0, "API authorization guard must exist");
+  assert.ok(sensitiveRoute > authGuard, "sensitive API routes must be declared after authorization guard");
+  assert.match(source, /panel_session=.*HttpOnly; Secure; SameSite=Lax/);
+});
