@@ -363,7 +363,7 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
 });
 
 
-test("Cloudflare redeploy preserves required Worker secrets and bindings", async () => {
+test("Cloudflare redeploy preserves required Worker secrets and refuses unknown secrets", async () => {
   const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
   const start = source.indexOf("function Nr(");
   const end = source.indexOf("async function Hr(", start);
@@ -377,7 +377,8 @@ test("Cloudflare redeploy preserves required Worker secrets and bindings", async
   const existing = [
     { type: "d1", name: "DB", database_id: "database-id" },
     { type: "plain_text", name: "HTTP_TRANSPORTS", text: "true" },
-    { type: "secret_text", name: "OLD_SECRET", text: "must-not-be-copied" }
+    { type: "secret_text", name: "LOADER_PASSWORD" },
+    { type: "secret_text", name: "PROXY_SECRET" }
   ];
   const normalized = Nr(existing, "cloudflare-api-token", "account-id", false, env);
   const byName = new Map(normalized.bindings.map(binding => [binding.name, binding]));
@@ -388,6 +389,11 @@ test("Cloudflare redeploy preserves required Worker secrets and bindings", async
   assert.equal(byName.get("LOADER_PASSWORD").text, env.LOADER_PASSWORD);
   assert.equal(byName.get("CF_TOKEN_ENCRYPTION_KEY").text, env.CF_TOKEN_ENCRYPTION_KEY);
   assert.equal(byName.get("PROXY_SECRET").text, env.PROXY_SECRET);
-  assert.equal(byName.has("OLD_SECRET"), false, "redacted secret values from API must not be copied");
+  assert.throws(
+    () => Nr([...existing, { type: "secret_text", name: "OLD_SECRET" }], "token", "account", false, env),
+    /OLD_SECRET/,
+    "redeploy must stop rather than silently delete an unknown secret"
+  );
   assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/);
 });
+
