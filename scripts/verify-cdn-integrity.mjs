@@ -17,6 +17,12 @@ for (const asset of manifest.assets) {
     assert.ok(!/\bintegrity=/.test(tag), `Do not apply cross-origin SRI without CORS headers: ${asset.url}`);
   }
 
+  if (asset.local_path) {
+    const localBytes = await readFile(new URL("../" + asset.local_path, import.meta.url));
+    const localHash = `sha384-${createHash("sha384").update(localBytes).digest("base64")}`;
+    assert.equal(localHash, asset.integrity, `Vendored asset hash mismatch: ${asset.local_path}`);
+  }
+
   const fetchUrl = asset.source_url || asset.url;
   const response = await fetch(fetchUrl, { headers: { "User-Agent": "ESKIMI-CDN-integrity-check/1.0" } });
   assert.ok(response.ok, `CDN fetch failed for ${fetchUrl}: HTTP ${response.status}`);
