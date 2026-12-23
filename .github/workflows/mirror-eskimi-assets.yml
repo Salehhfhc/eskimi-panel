@@ -55,13 +55,12 @@ jobs:
               exit 1
             fi
           done
-          mkdir -p assets/vendor third_party/licenses
-          curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
-          curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
       - name: Set up Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: 22
+      - name: Vendor pinned Tailwind runtime
+        run: node scripts/vendor-tailwind.mjs
       - name: Validate mirrored runtime data
         run: node tests/asset-mirror-check.mjs
       - name: Commit mirrored data
