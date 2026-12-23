@@ -607,6 +607,17 @@ test("Pages placement patches preserve all existing binding and runtime config f
   assert.equal(JSON.stringify(unchanged.placement), JSON.stringify(production.placement));
   const cleared = buildPagesPatchBody(existing, {}).deployment_configs.production;
   assert.equal(JSON.stringify(cleared.placement), "{}");
+  assert.throws(
+    () => buildPagesPatchBody({ production: { vars: { API_KEY: { type: "secret_text", text: "[redacted]" } } } }, null),
+    /Cannot safely preserve redacted Pages secret/,
+    "Pages redeploy must fail closed instead of wiping unreadable secret values"
+  );
+  const pagesXhttpStart = source.indexOf("async ensurePagesXhttpHubBinding");
+  const pagesXhttpEnd = source.indexOf("async handleApi", pagesXhttpStart);
+  const pagesXhttp = source.slice(pagesXhttpStart, pagesXhttpEnd);
+  assert.ok(pagesXhttp.includes("this.buildPagesPatchBody"));
+  assert.ok(!pagesXhttp.includes('deployment_configs:{production:{durable_object_namespaces:'));
+
   const patchStart = source.indexOf("async patchPagesProjectConfig");
   const patchEnd = source.indexOf("async ensurePagesXhttpHubBinding", patchStart);
   const patcher = source.slice(patchStart, patchEnd);
