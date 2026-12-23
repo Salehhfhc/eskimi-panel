@@ -114,3 +114,41 @@ test("configured IP rotation interval is deterministic within a time bucket and 
   assert.equal(first.filter(x => x.endsWith(".example")).length, 2);
   assert.match(source, /Number\(t\.rotate_time\)/, "resolver must consume the configured interval");
 });
+
+
+test("IP resolver applies the configured interval, keeps the current IP, and rotates on the next bucket", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function eskimiHash32(");
+  const end = source.indexOf("async function ra(", start);
+  assert.ok(start >= 0 && end > start, "rotation helper and resolver must be present");
+  const resolverSource = source.slice(start, end);
+  let now = 100 * 6 * 60 * 1000;
+  const sandbox = {
+    Date: { now: () => now },
+    mo: () => ["legacy-random-selection"]
+  };
+  const { Zt } = vm.runInNewContext(`${resolverSource};({ Zt })`, sandbox);
+  const data = {
+    ips: ["192.0.2.1", "192.0.2.2", "192.0.2.3", "192.0.2.4"],
+    ipv6: ["2001:db8::1", "2001:db8::2", "2001:db8::3", "2001:db8::4"],
+    domains: ["a.example", "b.example", "c.example", "d.example"]
+  };
+  const user = {
+    auto_rotate_ip: 1,
+    dial_mode: 0,
+    rotate_time: 6,
+    ip_operator: "mixed",
+    ip_count: 6,
+    username: "alice"
+  };
+  const first = await Zt(user, "current.example", data);
+  const sameBucket = await Zt(user, "current.example", data);
+  assert.deepEqual(first, sameBucket, "resolver output must remain stable within one interval");
+  assert.equal(first[0], "current.example", "the current endpoint remains first for compatibility");
+  now += 6 * 60 * 1000;
+  const nextBucket = await Zt(user, "current.example", data);
+  assert.notDeepEqual(first.slice(1), nextBucket.slice(1), "the selected pool should change in the next interval");
+
+  const legacy = await Zt({ ...user, rotate_time: 0 }, "current.example", data);
+  assert.deepEqual(legacy, ["current.example", "legacy-random-selection"], "zero interval preserves legacy random selection");
+});
