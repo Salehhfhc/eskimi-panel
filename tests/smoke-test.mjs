@@ -87,6 +87,8 @@ test("asset mirror seeds runtime assets on main updates and validates source sha
   const assetCheck = await readFile(new URL("./asset-mirror-check.mjs", import.meta.url), "utf8");
   assert.match(assetCheck, /JSON\.parse/);
   assert.match(assetCheck, /proxy_vip/);
+  const ci = await readFile(new URL("../.github/workflows/worker-ci.yml", import.meta.url), "utf8");
+  assert.ok(ci.includes("node /tmp/asset-mirror-check.mjs"));
   assert.ok(workflow.includes("git add -A --"));
 });
 
