@@ -270,7 +270,7 @@ return new TextDecoder().decode(plaintext);
 }
 async function getCloudflareToken(env) {
 const runtimeToken = String(env.CF_API_TOKEN || "").trim();
-if (runtimeToken) return runtimeToken;
+if (runtimeToken) { if (env.DB) await env.DB.batch([env.DB.prepare("DELETE FROM settings WHERE key = 'cf_token'"), env.DB.prepare("DELETE FROM settings WHERE key = 'cf_token_enc'")]).catch(() => {}); return runtimeToken; }
 if (!env.DB) return null;
 const encryptedRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'cf_token_enc'").first();
 if (encryptedRow && encryptedRow.value) { const decrypted = await decryptCloudflareToken(env, encryptedRow.value); await env.DB.prepare("DELETE FROM settings WHERE key = 'cf_token'").run().catch(() => {}); return decrypted; }
