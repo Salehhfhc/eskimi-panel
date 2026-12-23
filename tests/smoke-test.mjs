@@ -403,6 +403,11 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
   );
   assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/, "redeploy must require the Loader secret first");
   assert.throws(
+    () => Nr(existing.filter(binding => binding.name !== "DB"), "token", "account", false, env),
+    /required D1 binding 'DB'/,
+    "redeploy must not remove the required D1 binding"
+  );
+  assert.throws(
     () => Nr(existing, "token", "account", false, { LOADER_PASSWORD: env.LOADER_PASSWORD, PROXY_SECRET: env.PROXY_SECRET }),
     /CF_TOKEN_ENCRYPTION_KEY/,
     "redeploy must not drop an existing encryption key binding"
