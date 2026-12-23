@@ -24,8 +24,10 @@ jobs:
         run: node --check worker.js
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
-      - name: Calculate Worker checksum for integrity manifest refresh
+      - name: Calculate Worker checksum
         run: sha256sum worker.js
+      - name: Verify Worker checksum
+        run: sha256sum --check SHA256SUMS.txt
       - name: Check patch whitespace
         run: git diff --check
       - name: Verify repository asset URLs
