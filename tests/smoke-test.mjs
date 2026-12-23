@@ -607,6 +607,12 @@ test("Pages placement patches preserve all existing binding and runtime config f
   assert.equal(JSON.stringify(unchanged.placement), JSON.stringify(production.placement));
   const cleared = buildPagesPatchBody(existing, {}).deployment_configs.production;
   assert.equal(JSON.stringify(cleared.placement), "{}");
+  const patchStart = source.indexOf("async patchPagesProjectConfig");
+  const patchEnd = source.indexOf("async ensurePagesXhttpHubBinding", patchStart);
+  const patcher = source.slice(patchStart, patchEnd);
+  assert.ok(patchStart >= 0 && patchEnd > patchStart);
+  assert.ok(!patcher.includes('a({deployment_configs:{production:{placement:g}}})'), "Pages placement must not send a partial config that could drop bindings");
+
 });
 
 test("Worker placement and XHTTP redeploys preserve settings and fail closed on unreadable metadata", async () => {
