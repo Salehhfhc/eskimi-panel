@@ -42,11 +42,38 @@ jobs:
           npx --yes javascript-obfuscator@4.1.1 worker.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
           node --check dist/worker.obfuscated.js
           test -s dist/worker.obfuscated.js
-      - name: Upload obfuscated Worker artifact
+      - name: Compress obfuscated Worker for transfer
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { gzipSync, brotliCompressSync, gunzipSync, brotliDecompressSync, constants } from 'node:zlib';
+          const input = await readFile('dist/worker.obfuscated.js');
+          const gzip = gzipSync(input, { level: 9 });
+          const brotli = brotliCompressSync(input, {
+            params: {
+              [constants.BROTLI_PARAM_QUALITY]: 11
+            }
+          });
+          await writeFile('dist/worker.obfuscated.js.gz', gzip);
+          await writeFile('dist/worker.obfuscated.js.br', brotli);
+          if (!gunzipSync(gzip).equals(input)) throw new Error('Gzip round-trip failed');
+          if (!brotliDecompressSync(brotli).equals(input)) throw new Error('Brotli round-trip failed');
+          for (const [name, data] of [['plain', input], ['gzip', gzip], ['brotli', brotli]]) {
+            const percent = ((1 - data.length / input.length) * 100).toFixed(1);
+            console.log(`${name}: ${data.length} bytes (${percent}% smaller than plain)`);
+          }
+          function nodeZlibConstants() {
+            return requireConstants;
+          }
+          NODE
+      - name: Upload obfuscated and compressed Worker artifacts
         uses: actions/upload-artifact@65462800FD760344B1A7B4382951275A0ABB4808
         with:
-          name: eskimi-panel-worker-obfuscated
-          path: dist/worker.obfuscated.js
+          name: eskimi-panel-worker-obfuscated-compressed
+          path: |
+            dist/worker.obfuscated.js
+            dist/worker.obfuscated.js.gz
+            dist/worker.obfuscated.js.br
           if-no-files-found: error
       - name: Calculate Worker checksum
         run: sha256sum worker.js
