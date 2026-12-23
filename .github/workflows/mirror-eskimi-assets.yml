@@ -26,15 +26,19 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           files="ips.txt ip6.txt dom.txt ech-doh.txt ech-tcp.txt ech-udp.txt ech_dns.txt ech_dom.txt message.txt version.txt vip-list ads.html ads_desktop.html ads_mobile.html eskimi-relay.sh eskimi-scanner.txt"
           for file in $files; do
-            if [ -f "/tmp/eskimi-upstream/$file" ]; then
-              cp "/tmp/eskimi-upstream/$file" "$file"
+            if [ ! -f "/tmp/eskimi-upstream/$file" ]; then
+              echo "::error::Missing required upstream asset: $file"
+              exit 1
             fi
+            cp "/tmp/eskimi-upstream/$file" "$file"
           done
           for dir in proxy proxy_vip vip-list; do
-            if [ -d "/tmp/eskimi-upstream/$dir" ]; then
-              rm -rf "$dir"
-              cp -a "/tmp/eskimi-upstream/$dir" "$dir"
+            if [ ! -d "/tmp/eskimi-upstream/$dir" ]; then
+              echo "::error::Missing required upstream directory: $dir"
+              exit 1
             fi
+            rm -rf "$dir"
+            cp -a "/tmp/eskimi-upstream/$dir" "$dir"
           done
       - name: Commit mirrored data
         run: |
