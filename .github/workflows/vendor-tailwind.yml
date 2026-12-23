@@ -10,6 +10,7 @@ on:
       - worker.js
       - SHA256SUMS.txt
       - CDN_INTEGRITY.json
+      - SHA256SUMS.txt
       - scripts/vendor-tailwind.mjs
       - .github/workflows/vendor-tailwind.yml
 
