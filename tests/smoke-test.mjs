@@ -412,6 +412,11 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
     /PROXY_SECRET/,
     "redeploy must not drop an existing Telegram proxy secret"
   );
+  assert.throws(
+    () => Nr(existing, "token", "account", false, { ...env, CF_TOKEN_ENCRYPTION_KEY: "too-short" }),
+    /shorter than 32 characters/,
+    "redeploy must reject a weak encryption key"
+  );
 });
 
 
