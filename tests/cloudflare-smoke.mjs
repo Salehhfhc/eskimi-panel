@@ -14,8 +14,8 @@ assert.equal(isIP(base.hostname), 0, "Use a DNS hostname, not a literal IP addre
 assert.ok(!/^(?:localhost|.*\.(?:local|internal))$/i.test(base.hostname), "Local and internal hostnames are not allowed");
 assert.ok(base.hostname.includes("."), "Use a fully qualified Worker hostname");
 const allowedHost = (process.env.CLOUDFLARE_ALLOWED_HOST || "").toLowerCase();
-const isCloudflareHost = base.hostname.endsWith(".workers.dev") || base.hostname.endsWith(".pages.dev");
-assert.ok(isCloudflareHost || (allowedHost && base.hostname === allowedHost), "Use a workers.dev/pages.dev host or set CLOUDFLARE_ALLOWED_HOST to the exact custom hostname");
+assert.ok(allowedHost, "Set CLOUDFLARE_ALLOWED_HOST to the exact approved Worker hostname.");
+assert.equal(base.hostname.toLowerCase(), allowedHost, "Worker URL hostname must exactly match CLOUDFLARE_ALLOWED_HOST.");
 
 const healthUrl = new URL("/_eskimi/health", base);
 const health = await fetch(healthUrl, { redirect: "manual", signal: AbortSignal.timeout(15000) });
