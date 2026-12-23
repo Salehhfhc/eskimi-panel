@@ -835,3 +835,41 @@ test("Loader unlock endpoint enforces IP throttling and clears attempts after a 
   assert.equal(attempts.has("loader:203.0.113.88"), false);
   assert.match(success.headers.get("Set-Cookie"), /HttpOnly; Secure; SameSite=Lax/);
 });
+
+
+test("Loader rate limiter enforces per-IP windows, resets after expiry, and prunes stale entries", async () => {
+  const workerSource = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = workerSource.indexOf("function eskimiLoaderRateState(");
+  const end = workerSource.indexOf("async function eskimiConstantTimeEqual(", start);
+  assert.ok(start >= 0 && end > start, "Loader rate-limit helpers must exist");
+  const helpers = workerSource.slice(start, end);
+  const { eskimiLoaderRateState, eskimiRecordLoaderFailure, eskimiClearLoaderFailures } =
+    vm.runInNewContext(`${helpers};({ eskimiLoaderRateState, eskimiRecordLoaderFailure, eskimiClearLoaderFailures })`);
+
+  const attempts = new Map();
+  const baseTime = 1_800_000_000_000;
+  for (let count = 1; count <= 10; count++) {
+    const state = eskimiLoaderRateState("203.0.113.10", baseTime + count * 1000, attempts);
+    assert.equal(state.blocked, false, "the current request is allowed until ten failures have been recorded");
+    eskimiRecordLoaderFailure(state, baseTime + count * 1000, attempts);
+  }
+  const blocked = eskimiLoaderRateState("203.0.113.10", baseTime + 11_000, attempts);
+  assert.equal(blocked.blocked, true, "the eleventh attempt must be blocked");
+  assert.ok(blocked.retryAfter > 0 && blocked.retryAfter <= 900, "retry-after must be bounded by the 15-minute window");
+
+  const otherIp = eskimiLoaderRateState("203.0.113.11", baseTime + 11_000, attempts);
+  assert.equal(otherIp.blocked, false, "one client's failures must not block a different client");
+
+  const afterWindow = eskimiLoaderRateState("203.0.113.10", baseTime + 10 * 60_000 + 11_000, attempts);
+  assert.equal(afterWindow.blocked, false, "the limit must expire after 15 minutes");
+  eskimiClearLoaderFailures(afterWindow.key, attempts);
+  assert.equal(attempts.has(afterWindow.key), false, "successful authentication must clear that client's failure counter");
+
+  const crowded = new Map();
+  for (let index = 0; index < 257; index++) {
+    crowded.set(`loader:stale-${index}`, { count: 10, lastAttempt: baseTime - 901_000 });
+  }
+  const fresh = eskimiLoaderRateState("203.0.113.12", baseTime, crowded);
+  assert.equal(fresh.blocked, false);
+  assert.equal(crowded.size, 1, "stale counters must be pruned when the in-memory map exceeds its bound");
+});
