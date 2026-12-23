@@ -25,5 +25,8 @@ Worker فایل‌های داده را از همین مخزن دریافت می�
 - CDNهای کتابخانه‌ها، فونت‌ها و CSS همچنان خارجی‌اند. حذف آن‌ها نیازمند بسته‌بندی UI و تست رگرسیون جداگانه است.
 - اجرای واقعی همچنان به Bindingهای Cloudflare از جمله D1 و Durable Objects و قابلیت‌های شبکه Worker نیاز دارد.
 
+## چک‌لیست انتشار Cloudflare
+جزئیات Bindingها، Secretها، ترتیب انتشار و آزمون‌های پس از استقرار در فایل [CLOUDFLARE_DEPLOYMENT_FA.md](CLOUDFLARE_DEPLOYMENT_FA.md) آمده است. تا پیش از تکمیل این چک‌لیست، نسخه را روی Production منتشر نکنید.
+
 ## تست و استقرار
 CI شامل `node --check worker.js` و `node --test tests/smoke-test.mjs` است. تست محلی Node.js جایگزین تست انتها‌به‌انتهای Cloudflare با Bindingهای واقعی نیست. قبل از استقرار، Secret و Bindingها را در محیط مقصد تنظیم و مسیرهای پنل، API، WebSocket و XHTTP را آزمایش کنید.
