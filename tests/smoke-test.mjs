@@ -516,3 +516,26 @@ test("public ESKIMI health endpoint performs a D1 query without exposing interna
   assert.equal(missingDb.status, 503);
   assert.deepEqual(await missingDb.json(), { ok: false, d1: "missing" });
 });
+
+
+test("Pages placement patch preserves existing D1 and Durable Object bindings", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("buildPagesPatchBody(t,e){");
+  const end = source.indexOf(",async patchPagesProjectConfig", start);
+  assert.ok(start >= 0 && end > start, "Pages patch builder must exist");
+  const declaration = "function " + source.slice(start, end);
+  const { buildPagesPatchBody } = vm.runInNewContext(
+    declaration + ";({ buildPagesPatchBody })",
+    { ln: (flags) => flags || [] }
+  );
+  const production = {
+    compatibility_date: "2026-06-01",
+    compatibility_flags: ["nodejs_compat"],
+    d1_databases: [{ binding: "DB", database_id: "d1-id" }],
+    durable_object_namespaces: [{ binding: "SESSIONS", namespace_id: "do-id" }]
+  };
+  const placement = { mode: "smart" };
+  const result = buildPagesPatchBody({ production }, placement);
+  const actual = JSON.parse(JSON.stringify(result.deployment_configs.production));
+  assert.deepEqual(actual, { ...production, placement });
+});
