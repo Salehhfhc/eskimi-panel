@@ -4,7 +4,7 @@
 - `node --check worker.js` — موفق.
 - `node --test tests/smoke-test.mjs` — موفق؛ ۱۹ تست از ۱۹ تست، شامل Loader، نشست امضاشده مدیر، ضد XSS، کنترل API خصوصی، چرخش IP و Workflow همگام‌سازی.
 - بررسی URLهای Worker — موفق؛ آدرس‌های مخزن قدیمی در مسیرهای داده‌ای باقی نمانده‌اند و مسیر دانلود به `worker.js` اشاره می‌کند.
-- اجرای موفق CI روی آخرین نسخهٔ شاخه: [51375259128](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51369977826).
+- اجرای موفق CI روی آخرین نسخهٔ شاخه: [51375758350](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51375758350).
 
 ## اصلاح امنیتی
 - رمز ثابت `ESKIMI` حذف شده است.
