@@ -36,10 +36,10 @@ jobs:
           curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
           curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
           node /tmp/asset-mirror-check.mjs
-      - name: Build obfuscated Cloudflare Worker
+      - name: Build advanced Cloudflare Worker obfuscation
         run: |
           mkdir -p dist
-          npx --yes javascript-obfuscator@4.1.1 worker.js --output dist/worker.obfuscated.js --compact true --control-flow-flattening false --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding base64 --string-array-threshold 0.25 --string-array-wrappers-count 1 --transform-object-keys false --unicode-escape-sequence false --self-defending false
+          npx --yes javascript-obfuscator@4.1.1 worker.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
           node --check dist/worker.obfuscated.js
           test -s dist/worker.obfuscated.js
       - name: Upload obfuscated Worker artifact
