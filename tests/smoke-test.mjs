@@ -335,17 +335,17 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
   assert.equal(legacy.values.has("cf_token"), false, "legacy plaintext token must be deleted after migration");
   assert.ok(legacy.values.has("cf_token_enc"));
 
-  const dedicated = createDb();
-  const dedicatedKey = "a-stable-independent-encryption-key-32";
-  const dedicatedEnv = { DB: dedicated.db, LOADER_PASSWORD: secret, CF_TOKEN_ENCRYPTION_KEY: dedicatedKey };
-  await helpers.saveCloudflareToken(dedicatedEnv, token);
+  const stableDb = createDb();
+  const stableKey = "a-stable-independent-encryption-key-32";
+  const stableEnv = { DB: stableDb.db, LOADER_PASSWORD: secret, CF_TOKEN_ENCRYPTION_KEY: stableKey };
+  await helpers.saveCloudflareToken(stableEnv, token);
   assert.equal(
-    await helpers.getCloudflareToken({ ...dedicatedEnv, LOADER_PASSWORD: "rotated-loader-password" }),
+    await helpers.getCloudflareToken({ ...stableEnv, LOADER_PASSWORD: "rotated-loader-password" }),
     token,
     "a dedicated encryption key must survive loader password rotation"
   );
   await assert.rejects(
-    helpers.getCloudflareToken({ ...dedicatedEnv, CF_TOKEN_ENCRYPTION_KEY: "wrong-independent-key" })
+    helpers.getCloudflareToken({ ...stableEnv, CF_TOKEN_ENCRYPTION_KEY: "wrong-independent-key" })
   );
 
   const runtime = createDb({ cf_token: "legacy", cf_token_enc: "old" });
