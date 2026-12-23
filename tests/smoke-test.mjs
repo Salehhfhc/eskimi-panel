@@ -330,6 +330,9 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
   assert.equal(await helpers.getCloudflareToken({ DB: legacy.db, LOADER_PASSWORD: secret }), token);
   assert.equal(legacy.values.has("cf_token"), false, "legacy plaintext token must be deleted after migration");
   assert.ok(legacy.values.has("cf_token_enc"));
+  const both = createDb({ cf_token: token, cf_token_enc: encrypted });
+  assert.equal(await helpers.getCloudflareToken({ DB: both.db, LOADER_PASSWORD: secret }), token);
+  assert.equal(both.values.has("cf_token"), false, "encrypted data must also clean up any duplicate legacy plaintext");
 
   const stableDb = createDb();
   const stableKey = "a-stable-independent-encryption-key-32";
