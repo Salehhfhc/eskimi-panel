@@ -2,6 +2,7 @@ import test from "node:test";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { webcrypto } from "node:crypto";
 import worker from "../worker.js";
 
 test("Worker exports a fetch handler", () => {
@@ -36,6 +37,11 @@ test("loader secret protects panel and validates a session cookie", async () => 
   const lockedApi = await worker.fetch(new Request("https://example.test/api/private"), env, ctx);
   assert.equal(lockedApi.status, 401);
 
+  const wrongForm = new FormData();
+  wrongForm.set("password", "incorrect-password-2026");
+  const wrongLogin = await worker.fetch(new Request("https://example.test/loader-unlock", { method: "POST", body: wrongForm }), env, ctx);
+  assert.equal(wrongLogin.status, 401);
+
   const form = new FormData();
   form.set("password", env.LOADER_PASSWORD);
   const login = await worker.fetch(new Request("https://example.test/loader-unlock", {
@@ -44,7 +50,15 @@ test("loader secret protects panel and validates a session cookie", async () => 
   }), env, ctx);
   assert.equal(login.status, 302);
   const cookie = login.headers.get("set-cookie");
-  assert.match(cookie || "", /^eskimi_loader=/);
+  assert.match(cookie || "", /^eskimi_loader=\\d+\\.[a-f0-9]{32}\\.[a-f0-9]{64};/);
+  assert.match(cookie || "", /HttpOnly; Secure; SameSite=Lax; Max-Age=2592000/);
+
+  const cookieValue = cookie.split(";")[0].split("=")[1];
+  const tamperedValue = cookieValue.slice(0, -1) + (cookieValue.endsWith("0") ? "1" : "0");
+  const tampered = await worker.fetch(new Request("https://example.test/panel", {
+    headers: { Cookie: `eskimi_loader=${tamperedValue}` }
+  }), env, ctx);
+  assert.equal(tampered.status, 401, "tampered session signatures must be rejected");
 
   const unlocked = await worker.fetch(new Request("https://example.test/panel", {
     headers: { Cookie: cookie.split(";")[0] }
@@ -151,4 +165,42 @@ test("IP resolver applies the configured interval, keeps the current IP, and rot
 
   const legacy = await Zt({ ...user, rotate_time: 0 }, "current.example", data);
   assert.equal(JSON.stringify(legacy), JSON.stringify(["current.example", "legacy-random-selection"]), "zero interval preserves legacy random selection");
+});
+
+
+test("loader sessions use signed, random, expiring HMAC tokens", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("async function Zr(");
+  const end = source.indexOf("function Kn(", start);
+  assert.ok(start >= 0 && end > start, "session signing and verification helpers must exist");
+  const helpers = source.slice(start, end);
+  const secret = "test-loader-password-2026";
+  const { Zr, Br } = vm.runInNewContext(`${helpers};({ Zr, Br })`, {
+    crypto: webcrypto,
+    Ne: new TextEncoder(),
+    $n: 2592e3,
+    Date,
+    Uint8Array,
+    Number,
+    Array,
+    Math
+  });
+  const token = await Zr(secret);
+  assert.match(token, /^\\d+\\.[a-f0-9]{32}\\.[a-f0-9]{64}$/);
+  assert.equal(await Br(token, secret), true);
+  assert.equal(await Br(token, "different-loader-password"), false);
+
+  const [expiry, nonce] = token.split(".");
+  const expiredPayload = `${Math.floor(Date.now() / 1000) - 1}.${nonce}`;
+  const key = await webcrypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await webcrypto.subtle.sign("HMAC", key, new TextEncoder().encode(expiredPayload));
+  const signatureHex = Array.from(new Uint8Array(signature)).map(x => x.toString(16).padStart(2, "0")).join("");
+  assert.equal(await Br(`${expiredPayload}.${signatureHex}`, secret), false, "expired but correctly signed sessions must be rejected");
+  assert.ok(Number(expiry) > Math.floor(Date.now() / 1000));
 });
