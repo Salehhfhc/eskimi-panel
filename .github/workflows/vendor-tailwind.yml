@@ -41,6 +41,7 @@ jobs:
         run: |
           node --check worker.js
           node --test tests/smoke-test.mjs
+          sha256sum worker.js
           sha256sum --check SHA256SUMS.txt
       - name: Commit vendored asset
         run: |
