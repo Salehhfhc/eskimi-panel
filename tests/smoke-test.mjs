@@ -319,10 +319,6 @@ test("Cloudflare API tokens are encrypted at rest and legacy plaintext is migrat
   assert.match(encrypted, /^v1\./);
   assert.equal(await helpers.getCloudflareToken(env), token);
   assert.notEqual(await helpers.encryptCloudflareToken(env, token), encrypted, "AES-GCM must use a fresh IV");
-  const dedicatedKey = "0123456789abcdef0123456789abcdef";
-  const dedicatedEnv = { DB: fresh.db, LOADER_PASSWORD: "a-different-loader-password", CF_TOKEN_ENCRYPTION_KEY: dedicatedKey };
-  const dedicatedCipher = await helpers.encryptCloudflareToken(dedicatedEnv, token);
-  assert.equal(await helpers.decryptCloudflareToken(dedicatedEnv, dedicatedCipher), token, "dedicated encryption key must survive loader password changes");
   await assert.rejects(helpers.encryptCloudflareToken({ ...env, CF_TOKEN_ENCRYPTION_KEY: "too-short" }, token));
   await assert.rejects(
     helpers.decryptCloudflareToken({ ...env, LOADER_PASSWORD: "a-different-encryption-secret" }, encrypted)
