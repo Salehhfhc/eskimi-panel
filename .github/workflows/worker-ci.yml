@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: 22
       - name: Syntax check
-        run: node --check worker.js
+        run: |
+          node --check worker.js
+          node --check tests/cloudflare-smoke.mjs
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
       - name: Validate upstream runtime asset structure
