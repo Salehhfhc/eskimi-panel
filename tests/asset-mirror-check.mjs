@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, stat, readdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -36,3 +37,15 @@ for (const directory of ["proxy", "proxy_vip"]) {
 }
 
 console.log(`Validated ${vipList.length} VIP files and required runtime asset directories.`);
+
+const tailwindPath = "assets/vendor/tailwindcss-3.4.17.min.js";
+const tailwind = await readFile(tailwindPath);
+const tailwindSRI = `sha384-${createHash("sha384").update(tailwind).digest("base64")}`;
+assert.equal(
+  tailwindSRI,
+  "sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K",
+  "vendored Tailwind runtime must match the pinned CDN release"
+);
+const tailwindLicense = await readFile("third_party/licenses/tailwindcss-MIT.txt", "utf8");
+assert.match(tailwindLicense, /MIT License/);
+assert.match(tailwindLicense, /Copyright \(c\) Tailwind Labs, Inc\./);
