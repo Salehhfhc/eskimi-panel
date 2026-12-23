@@ -649,3 +649,36 @@ test("Worker placement and XHTTP redeploys preserve settings and fail closed on 
   assert.ok(!placementRoute.includes('compatibility_date:"2026-07-10"'));
   assert.ok(!xhttpRoute.includes('compatibility_date:"2026-07-10"'));
 });
+
+
+test("Loader unlock rate limit blocks repeated failures and clears after success", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function eskimiLoaderRateState(");
+  const end = source.indexOf("async function Yn(", start);
+  assert.ok(start >= 0 && end > start, "Loader rate-limit helpers must exist");
+  const helpers = source.slice(start, end);
+  const attempts = new Map();
+  const { eskimiLoaderRateState, eskimiRecordLoaderFailure, eskimiClearLoaderFailures } =
+    vm.runInNewContext(helpers + ";({ eskimiLoaderRateState, eskimiRecordLoaderFailure, eskimiClearLoaderFailures })", { Ge: attempts });
+
+  const ip = "203.0.113.77";
+  for (let i = 0; i < 10; i++) {
+    const now = 1000 + i * 1000;
+    const state = eskimiLoaderRateState(ip, now, attempts);
+    assert.equal(state.blocked, false);
+    eskimiRecordLoaderFailure(state, now, attempts);
+  }
+  const blocked = eskimiLoaderRateState(ip, 12000, attempts);
+  assert.equal(blocked.blocked, true);
+  assert.ok(blocked.retryAfter > 0 && blocked.retryAfter <= 900);
+
+  const expired = eskimiLoaderRateState(ip, 901001, attempts);
+  assert.equal(expired.blocked, false);
+  eskimiClearLoaderFailures(expired.key, attempts);
+  assert.equal(attempts.has(expired.key), false);
+
+  const unlockBlock = source.slice(source.indexOf('if(e.pathname==="/loader-unlock")'), source.indexOf("const ce=new Map"));
+  assert.ok(unlockBlock.includes("eskimiLoaderRateState"));
+  assert.ok(unlockBlock.includes("eskimiRecordLoaderFailure"));
+  assert.ok(unlockBlock.includes('"Retry-After"'));
+});
