@@ -452,3 +452,20 @@ test("external UI and connectivity URLs are version-pinned and HTTPS-only", asyn
   assert.ok(source.includes("https://www.gstatic.com/generate_204"));
   assert.ok(!source.includes("http://www.gstatic.com/generate_204"));
 });
+
+
+test("pinned CDN assets have matching SRI tags wherever CORS permits", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../CDN_INTEGRITY.json", import.meta.url), "utf8"));
+  const tags = [...source.matchAll(/<(?:script|link)[^>]*>/gi)].map(match => match[0]);
+  for (const asset of manifest.assets) {
+    const tag = tags.find(candidate => candidate.includes(asset.url));
+    assert.ok(tag, `missing UI tag for ${asset.url}`);
+    if (asset.sri) {
+      assert.ok(tag.includes(`integrity="${asset.integrity}"`), `missing SRI for ${asset.url}`);
+      assert.ok(tag.includes('crossorigin="anonymous"'), `missing CORS mode for ${asset.url}`);
+    } else {
+      assert.ok(!tag.includes("integrity="), `unexpected SRI for CORS-incompatible asset ${asset.url}`);
+    }
+  }
+});
