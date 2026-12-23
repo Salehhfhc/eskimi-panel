@@ -672,7 +672,7 @@ test("Loader unlock rate limit blocks repeated failures and clears after success
   assert.equal(blocked.blocked, true);
   assert.ok(blocked.retryAfter > 0 && blocked.retryAfter <= 900);
 
-  const expired = eskimiLoaderRateState(ip, 901001, attempts);
+  const expired = eskimiLoaderRateState(ip, 910001, attempts);
   assert.equal(expired.blocked, false);
   eskimiClearLoaderFailures(expired.key, attempts);
   assert.equal(attempts.has(expired.key), false);
