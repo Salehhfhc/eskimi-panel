@@ -13,7 +13,7 @@
 | flag-icons | 7.3.2 | MIT | https://github.com/lipis/flag-icons |
 | Three.js | r128 | MIT | https://github.com/mrdoob/three.js |
 
-نسخه‌ها در URLهای CDN مشخص‌اند. Tailwind Play CDN با نسخهٔ `3.4.17` هنگام همگام‌سازی در `assets/vendor/` ذخیره و از مخزن خود پروژه سرو می‌شود؛ برای آن و پنج وابستگی دیگر SRI و `crossorigin=anonymous` فعال است. `CDN_INTEGRITY.json` و CI هش SHA-384 منبع را کنترل می‌کنند و `asset-mirror-check.mjs` فایل vendored را پیش از commit بررسی می‌کند. فونت‌ها و SVGهای بارشده از داخل CSS همچنان وابستگی خارجی‌اند و SRI مستقیم جداگانه ندارند.
+نسخه‌ها در URLهای CDN مشخص‌اند. Tailwind Play CDN با نسخهٔ `3.4.17` در `assets/vendor/tailwindcss-3.4.17.min.js` ذخیره و از CDN مخزن خود پروژه بارگیری می‌شود؛ مجوز MIT آن در `third_party/licenses/tailwindcss-MIT.txt` ثبت شده است. برای Tailwind و پنج وابستگی دیگر SRI و `crossorigin=anonymous` فعال است. `CDN_INTEGRITY.json` و `scripts/verify-cdn-integrity.mjs` هش SHA-384 منبع و فایل vendored را کنترل می‌کنند؛ Workflow مستقل نیز فایل را فقط پس از تطبیق hash به شاخه commit می‌کند. فونت‌ها و SVGهای بارشده از داخل CSS همچنان وابستگی خارجی‌اند و SRI مستقیم جداگانه ندارند.
 
 ## منبع دادهٔ پروکسی عمومی
 
@@ -32,7 +32,7 @@
 - هش‌های SHA-384 در `CDN_INTEGRITY.json` ثبت شده‌اند.
 - `scripts/verify-cdn-integrity.mjs` در CI محتوای upstream را دانلود و با manifest تطبیق می‌دهد.
 - هر شش فایل JS/CSS با SRI محافظت می‌شوند؛ Tailwind ابتدا در مخزن vendoring می‌شود تا محدودیت CORS منبع اصلی دور زده شود.
-- `tests/asset-mirror-check.mjs` hash فایل Tailwind vendored و وجود مجوز MIT را قبل از commit بررسی می‌کند.
+- `scripts/vendor-tailwind.mjs` فایل Tailwind را از CDN می‌گیرد و فقط در صورت تطبیق SHA-384 ثبت‌شده آن را ذخیره می‌کند؛ `scripts/verify-cdn-integrity.mjs` فایل محلی، منبع upstream و SRI tag را دوباره بررسی می‌کند.
 
 ## GitHub Actions
 
@@ -42,7 +42,7 @@
 
 ## موارد باقی‌مانده برای انتشار کامل
 
-1. افزودن SRI یا میزبانی داخلی فایل‌های CDN و آزمون رابط بدون دسترسی به CDN.
+1. میزبانی داخلی CSS فونت‌ها و SVGهای بارگیری‌شده از داخل stylesheetها، در صورت نیاز به کاهش وابستگی CDN.
 2. تعیین سیاست مجوز روشن برای منبع دادهٔ پروکسی یا جایگزینی آن با منبع دارای مجوز مشخص.
-3. آزمون مرورگر واقعی برای ورود، جدول کاربران، QR، نمودارها، حالت موبایل و خطاهای CDN.
+3. آزمون مرورگر واقعی برای ورود، جدول کاربران، QR، نمودارها، حالت موبایل و رفتار CDN.
 4. بررسی نهایی مجوزها و فایل‌های attribution در نسخهٔ Production.
