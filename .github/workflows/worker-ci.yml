@@ -35,6 +35,8 @@ jobs:
           node /tmp/asset-mirror-check.mjs
       - name: Calculate Worker checksum
         run: sha256sum worker.js
+      - name: Vendor pinned Tailwind runtime for validation
+        run: node scripts/vendor-tailwind.mjs
       - name: Verify CDN integrity and SRI tags
         run: node scripts/verify-cdn-integrity.mjs
       - name: Verify Worker checksum
