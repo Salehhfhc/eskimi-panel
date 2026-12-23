@@ -401,3 +401,40 @@ test("Cloudflare redeploy preserves required Worker secrets and refuses unknown 
   assert.throws(() => Nr(existing, "token", "account", false, {}), /LOADER_PASSWORD/);
 });
 
+
+
+test("Cloudflare redeploy preserves existing runtime metadata", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("function createWorkerUploadMetadata(");
+  const end = source.indexOf("async function Hr(", start);
+  assert.ok(start >= 0 && end > start, "metadata builder must exist");
+  const { createWorkerUploadMetadata } = vm.runInNewContext(
+    source.slice(start, end) + ";({ createWorkerUploadMetadata })"
+  );
+  const settings = {
+    compatibility_date: "2025-11-01",
+    compatibility_flags: ["nodejs_compat", "streams_enable_constructors"],
+    limits: { cpu_ms: 100, subrequests: 1000 },
+    logpush: true,
+    tail_consumers: [{ service: "log-worker", environment: "production" }],
+    observability: { enabled: true, head_sampling_rate: 0.25 },
+    cache_options: { enabled: true, cross_version_cache: true },
+    tags: ["production", "eskimi"],
+    usage_model: "unbound",
+    containers: [{ class_name: "ProxyContainer" }],
+    code_update_strategy: { mode: "immediate" },
+    placement: { mode: "smart" }
+  };
+  const migrations = { new_tag: "v2", old_tag: "v1", steps: [{ deleted_classes: ["OldSession"] }] };
+  const metadata = createWorkerUploadMetadata("worker-v2.js", [{ type: "d1", name: "DB", database_id: "db-id" }], settings, null, migrations);
+  assert.equal(metadata.compatibility_date, settings.compatibility_date);
+  assert.equal(metadata.compatibility_flags.includes("streams_enable_constructors"), true);
+  assert.equal(metadata.compatibility_flags.filter(flag => flag === "nodejs_compat").length, 1);
+  for (const key of ["limits", "logpush", "tail_consumers", "observability", "cache_options", "tags", "usage_model", "containers", "code_update_strategy"]) {
+    assert.equal(JSON.stringify(metadata[key]), JSON.stringify(settings[key]), `redeploy must preserve ${key}`);
+  }
+  assert.deepEqual(metadata.placement, settings.placement);
+  assert.deepEqual(metadata.migrations, migrations);
+  const override = createWorkerUploadMetadata("worker-v3.js", [], settings, { mode: "targeted", target: [{ region: "weur" }] });
+  assert.deepEqual(override.placement, { mode: "targeted", target: [{ region: "weur" }] });
+});
