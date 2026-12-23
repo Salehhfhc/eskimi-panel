@@ -61,8 +61,8 @@ Workflow مستقل Tailwind نیز فایل نسخهٔ 3.4.17 را از منب�
 ## آزمون محیط واقعی Cloudflare
 
 - مسیر عمومی `/_eskimi/health` یک `SELECT 1` روی D1 اجرا می‌کند و فقط وضعیت عمومی `ok/d1` را برمی‌گرداند؛ جزئیات خطا افشا نمی‌شود. مسیر `/healthz` برای Telegram WebProxy محفوظ مانده است.
-- Workflow دستی `Cloudflare live smoke test` فقط درخواست GET می‌فرستد و مسیر health و قفل Loader را بررسی می‌کند؛ هیچ Worker، D1، Secret یا تنظیمی را تغییر نمی‌دهد.
-- این Workflow هنوز روی Worker واقعی اجرا نشده است.
+- Workflow دستی `Cloudflare live smoke test` وضعیت D1 و قفل Loader را بررسی می‌کند. در صورت تنظیم Secret اختیاری `CLOUDFLARE_LOADER_PASSWORD`، Playwright ورود Loader و بارگذاری منابع JS/CSS با SRI را نیز بررسی می‌کند؛ هیچ تنظیم یا داده‌ای را تغییر نمی‌دهد.
+- این Workflow هنوز روی Worker واقعی اجرا نشده است؛ URL Worker و در صورت نیاز Secret اختیاری GitHub Actions باید در محیط انتشار تنظیم شوند.
 - موارد زیر فقط در حساب واقعی Cloudflare قابل تأییدند:
   - Binding و Schema واقعی D1.
   - Durable Objects و migrationهای XHTTP.
