@@ -11,6 +11,7 @@ on:
       - SHA256SUMS.txt
       - CDN_INTEGRITY.json
       - SHA256SUMS.txt
+      - tests/smoke-test.mjs
       - scripts/vendor-tailwind.mjs
       - .github/workflows/vendor-tailwind.yml
 
