@@ -66,6 +66,7 @@ test("loader secret protects panel and validates a session cookie", async () => 
   }), env, ctx);
   assert.notEqual(unlocked.status, 401);
   assert.notEqual(unlocked.status, 503);
+  assert.doesNotMatch(await unlocked.text(), /action="\\/loader-unlock"/, "a valid signed session must pass the loader gate");
 });
 
 test("auto-update and source download use the new worker.js filename", async () => {
@@ -188,7 +189,10 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
   });
   const token = await Zr(secret);
   assert.match(token, /^\d+\.[a-f0-9]{32}\.[a-f0-9]{64}$/);
+  assert.notEqual(await Zr(secret), token, "each login must issue a fresh random session token");
   assert.equal(await eskimiVerifyLoaderSession(token, secret), true);
+  const tamperedToken = token.slice(0, -1) + (token.endsWith("0") ? "1" : "0");
+  assert.equal(await eskimiVerifyLoaderSession(tamperedToken, secret), false, "modified signatures must be rejected");
   assert.equal(await eskimiVerifyLoaderSession(token, "different-loader-password"), false);
 
   const [expiry, nonce] = token.split(".");
