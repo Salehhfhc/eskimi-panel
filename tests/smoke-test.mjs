@@ -860,7 +860,7 @@ test("Loader rate limiter enforces per-IP windows, resets after expiry, and prun
   const otherIp = eskimiLoaderRateState("203.0.113.11", baseTime + 11_000, attempts);
   assert.equal(otherIp.blocked, false, "one client's failures must not block a different client");
 
-  const afterWindow = eskimiLoaderRateState("203.0.113.10", baseTime + 10 * 60_000 + 11_000, attempts);
+  const afterWindow = eskimiLoaderRateState("203.0.113.10", baseTime + 15 * 60_000 + 11_000, attempts);
   assert.equal(afterWindow.blocked, false, "the limit must expire after 15 minutes");
   eskimiClearLoaderFailures(afterWindow.key, attempts);
   assert.equal(attempts.has(afterWindow.key), false, "successful authentication must clear that client's failure counter");
