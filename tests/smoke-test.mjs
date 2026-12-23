@@ -508,5 +508,6 @@ test("public ESKIMI health endpoint performs a D1 query without exposing interna
   const wrongMethod = await worker.fetch(new Request("https://example.test/_eskimi/health", { method: "POST" }), { DB }, ctx);
   assert.equal(wrongMethod.status, 405);
   const missingDb = await worker.fetch(new Request("https://example.test/_eskimi/health"), {}, ctx);
-  assert.equal(missingDb.status, 500);
+  assert.equal(missingDb.status, 503);
+  assert.deepEqual(await missingDb.json(), { ok: false, d1: "missing" });
 });
