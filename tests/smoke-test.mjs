@@ -443,3 +443,12 @@ test("Cloudflare redeploy preserves existing runtime metadata", async () => {
   assert.equal(JSON.stringify(override.placement), JSON.stringify({ mode: "targeted", target: [{ region: "weur" }] }));
   assert.ok(source.includes("Refusing Worker deployment because existing Worker settings could not be read."));
 });
+
+
+test("external UI and connectivity URLs are version-pinned and HTTPS-only", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  assert.ok(source.includes("https://cdn.tailwindcss.com/3.4.17"));
+  assert.ok(!source.includes('https://cdn.tailwindcss.com"'), "unversioned Tailwind CDN must not return");
+  assert.ok(source.includes("https://www.gstatic.com/generate_204"));
+  assert.ok(!source.includes("http://www.gstatic.com/generate_204"));
+});
