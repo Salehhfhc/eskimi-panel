@@ -143,12 +143,12 @@ test("IP resolver applies the configured interval, keeps the current IP, and rot
   };
   const first = await Zt(user, "current.example", data);
   const sameBucket = await Zt(user, "current.example", data);
-  assert.deepEqual(first, sameBucket, "resolver output must remain stable within one interval");
+  assert.equal(JSON.stringify(first), JSON.stringify(sameBucket), "resolver output must remain stable within one interval");
   assert.equal(first[0], "current.example", "the current endpoint remains first for compatibility");
   now += 6 * 60 * 1000;
   const nextBucket = await Zt(user, "current.example", data);
-  assert.notDeepEqual(first.slice(1), nextBucket.slice(1), "the selected pool should change in the next interval");
+  assert.notEqual(JSON.stringify(first.slice(1)), JSON.stringify(nextBucket.slice(1)), "the selected pool should change in the next interval");
 
   const legacy = await Zt({ ...user, rotate_time: 0 }, "current.example", data);
-  assert.deepEqual(legacy, ["current.example", "legacy-random-selection"], "zero interval preserves legacy random selection");
+  assert.equal(JSON.stringify(legacy), JSON.stringify(["current.example", "legacy-random-selection"]), "zero interval preserves legacy random selection");
 });
