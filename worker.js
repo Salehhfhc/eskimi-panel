@@ -682,8 +682,8 @@ if (localStorage.getItem('grayscale-theme') === 'true') { document.documentEleme
 try { localStorage.removeItem('proxy_flag_cache'); } catch(e) {}
 <\/script>
 <script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" integrity="sha384-BSxuMLxX+FCbTdYec3TbXlnMGEEM2QXTFdtDaveen71o+jswm2J36+xFqp8k4VHM" crossorigin="anonymous"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js" integrity="sha384-CHvehSuS0IW8Qj9IlAETJXbHf/SEi62VXMgODXi9p3CC3NUIuThj1Y0uAFnl30VB" crossorigin="anonymous"><\/script>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -694,8 +694,8 @@ try { localStorage.removeItem('proxy_flag_cache'); } catch(e) {}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ESKIMI Panel">
-<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/css/flag-icons.min.css">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" integrity="sha384-Msg4vA+dMlGceTVAySThtI+13Iz0xL9HBixehPxtwyz69HyraW1QWhcuiIqRF9Rs" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.3.2/css/flag-icons.min.css" integrity="sha384-mEneSLan5jEffu+TOnGhf+aAynm+K7RzMB0ADBpwxjXcj8txXEQ4+6PqBePn5CoW" crossorigin="anonymous">
 <script>
 tailwind.config = {
 darkMode: 'class',
@@ -1285,7 +1285,7 @@ if (isInteractiveTarget(e.target) && !isInteractiveTarget(e.relatedTarget)) { do
 });
 <\/script>`,dr='<div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100vw-16px)] sm:w-auto sm:max-w-[92vw] flex flex-col items-center gap-2 pointer-events-none"></div>',Vt=`
 <canvas id="waves" class="bg-canvas"></canvas>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"><\/script>
 <script>
 (function initWaves(){
 const canvas = document.getElementById('waves');
