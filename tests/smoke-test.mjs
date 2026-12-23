@@ -241,7 +241,12 @@ test("panel HTML rendering escapes untrusted database and upstream values", asyn
     "eskimiEscapeHtml(errorText)",
     "eskimiEscapeHtml(iata)",
     "eskimiEscapeHtml(targetCountry)",
-    "eskimiEscapeHtml(targetProxy)"
+    "eskimiEscapeHtml(targetProxy)",
+    "eskimiEscapeHtml(err.message ||",
+    "eskimiEscapeHtml(reg.id)",
+    "eskimiEscapeHtml(reg.emoji)",
+    "eskimiEscapeHtml(reg.country)",
+    "eskimiEscapeHtml(reg.location)"
   ]) {
     assert.ok(source.includes(sink), `Missing HTML escaping at sink: ${sink}`);
   }
