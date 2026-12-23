@@ -33,10 +33,10 @@ jobs:
           curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
           curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
           node /tmp/asset-mirror-check.mjs
-      - name: Verify CDN integrity and SRI tags
-        run: node scripts/verify-cdn-integrity.mjs
       - name: Calculate Worker checksum
         run: sha256sum worker.js
+      - name: Verify CDN integrity and SRI tags
+        run: node scripts/verify-cdn-integrity.mjs
       - name: Verify Worker checksum
         run: sha256sum --check SHA256SUMS.txt
       - name: Check patch whitespace
