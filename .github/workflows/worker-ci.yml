@@ -36,6 +36,18 @@ jobs:
           curl -fsSL "https://cdn.tailwindcss.com/3.4.17" -o assets/vendor/tailwindcss-3.4.17.min.js
           curl -fsSL "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE" -o third_party/licenses/tailwindcss-MIT.txt
           node /tmp/asset-mirror-check.mjs
+      - name: Build obfuscated Cloudflare Worker
+        run: |
+          mkdir -p dist
+          npx --yes javascript-obfuscator@4.1.1 worker.js --output dist/worker.obfuscated.js --compact true --control-flow-flattening false --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding base64 --string-array-threshold 0.25 --string-array-wrappers-count 1 --transform-object-keys false --unicode-escape-sequence false --self-defending false
+          node --check dist/worker.obfuscated.js
+          test -s dist/worker.obfuscated.js
+      - name: Upload obfuscated Worker artifact
+        uses: actions/upload-artifact@65462800FD760344B1A7B4382951275A0ABB4808
+        with:
+          name: eskimi-panel-worker-obfuscated
+          path: dist/worker.obfuscated.js
+          if-no-files-found: error
       - name: Calculate Worker checksum
         run: sha256sum worker.js
       - name: Vendor pinned Tailwind runtime for validation
