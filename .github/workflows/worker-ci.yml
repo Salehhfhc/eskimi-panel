@@ -57,7 +57,7 @@ jobs:
           const input = await readFile('dist/worker.obfuscated.js');
           const gzip = gzipSync(input, { level: 9 });
           const brotli = brotliCompressSync(input, {
-            params: { [constants.BROTLI_PARAM_QUALITY]: 11 }
+            params: { [constants.BROTLI_PARAM_QUALITY]: 8 }
           });
           await writeFile('dist/worker.obfuscated.js.gz', gzip);
           await writeFile('dist/worker.obfuscated.js.br', brotli);
