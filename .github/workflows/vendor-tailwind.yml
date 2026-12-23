@@ -10,7 +10,6 @@ on:
       - worker.js
       - SHA256SUMS.txt
       - CDN_INTEGRITY.json
-      - SHA256SUMS.txt
       - tests/smoke-test.mjs
       - scripts/vendor-tailwind.mjs
       - .github/workflows/vendor-tailwind.yml
@@ -42,6 +41,8 @@ jobs:
       - name: Verify Worker and tests
         run: |
           node --check worker.js
+          node --check tests/cloudflare-smoke.mjs
+          node --check tests/cloudflare-browser-smoke.mjs
           node --test tests/smoke-test.mjs
           sha256sum worker.js
           sha256sum --check SHA256SUMS.txt
