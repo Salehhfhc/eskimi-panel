@@ -577,12 +577,16 @@ test("Pages placement patch preserves existing D1 and Durable Object bindings", 
   const actual = JSON.parse(JSON.stringify(result.deployment_configs.production));
   assert.deepEqual(actual, { ...production, placement });
   assert.throws(
-    () => buildPagesPatchBody({ production: { env_vars: { SECRET: { type: "secret_text" } } } }, placement),
+    () => buildPagesPatchBody({ production: { d1_databases: [{ binding: "DB", database_id: "d1-id" }], env_vars: { SECRET: { type: "secret_text" } } } }, placement),
     /redacted Pages secret/
   );
   assert.throws(
-    () => buildPagesPatchBody({ production: { vars: { SECRET: { type: "secret_text", value: "[redacted]" } } } }, placement),
+    () => buildPagesPatchBody({ production: { d1_databases: [{ binding: "DB", database_id: "d1-id" }], vars: { SECRET: { type: "secret_text", value: "[redacted]" } } } }, placement),
     /redacted Pages secret/
+  );
+  assert.throws(
+    () => buildPagesPatchBody({ production: { compatibility_flags: ["nodejs_compat"] } }, placement),
+    /required D1 binding 'DB' is missing/
   );
 });
 
