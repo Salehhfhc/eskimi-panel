@@ -80,7 +80,7 @@ test("asset mirror includes all runtime directories and stages changed files saf
   const workflow = await readFile(new URL("../.github/workflows/mirror-eskimi-assets.yml", import.meta.url), "utf8");
   assert.match(workflow, /files="[^"]*vip-list/);
   assert.match(workflow, /for dir in proxy proxy_vip; do/);
-  assert.match(workflow, /Required runtime asset is empty: \\$file/);
+  assert.ok(workflow.includes("Required runtime asset is empty: $file"));
   assert.match(workflow, /git add -A --/);
 });
 
