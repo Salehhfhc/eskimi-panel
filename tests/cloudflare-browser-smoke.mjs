@@ -38,6 +38,8 @@ try {
   if (password) {
     await loaderForm.locator('input[name="password"]').fill(password);
     await loaderForm.locator("button").click();
+    await page.waitForURL(new URL("/panel", base).href, { timeout: 30000 });
+    assert.equal(await page.locator('form[action="/loader-unlock"]').count(), 0, "Loader login did not unlock the panel");
     await page.waitForLoadState("domcontentloaded", { timeout: 30000 });
     await page.waitForTimeout(3000);
     for (const asset of manifest.assets) {
