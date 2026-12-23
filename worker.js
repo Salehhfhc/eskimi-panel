@@ -9362,8 +9362,8 @@ setModalState('info-modal', show);
 }
 async function downloadEskimiSource() {
 const urls = [
-'https://raw.githubusercontent.com/Salehhfhc/eskimi-panel/refs/heads/main/_worker.js',
-'https://cdn.jsdelivr.net/gh/Salehhfhc/eskimi-panel@main/_worker.js'
+'https://raw.githubusercontent.com/Salehhfhc/eskimi-panel/refs/heads/main/worker.js',
+'https://cdn.jsdelivr.net/gh/Salehhfhc/eskimi-panel@main/worker.js'
 ];
 try {
 const response = await Promise.any(urls.map(url =>
