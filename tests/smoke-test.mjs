@@ -23,9 +23,9 @@ test("loader authentication uses a Cloudflare secret, never the legacy password"
 });
 
 test("loader secret protects panel and validates a session cookie", async () => {
-  const env = { LOADER_PASSWORD: "test-loader-password-2026" };
+  const env = { DB: {}, LOADER_PASSWORD: "test-loader-password-2026" };
   const ctx = { waitUntil() {} };
-  const missingSecret = await worker.fetch(new Request("https://example.test/panel"), {}, ctx);
+  const missingSecret = await worker.fetch(new Request("https://example.test/panel"), { DB: {} }, ctx);
   assert.equal(missingSecret.status, 503);
 
   const locked = await worker.fetch(new Request("https://example.test/panel"), env, ctx);
