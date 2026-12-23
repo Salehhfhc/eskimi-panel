@@ -6,13 +6,14 @@
 
 | وابستگی | نسخهٔ استفاده‌شده | مجوز اعلام‌شده | منبع |
 |---|---:|---|---|
+| Tailwind CSS Play CDN | 3.4.17 | MIT | https://github.com/tailwindlabs/tailwindcss |
 | SortableJS | 1.15.2 | MIT | https://github.com/SortableJS/Sortable |
 | QR Code Styling | 1.5.0 | MIT | https://github.com/kozakdenys/qr-code-styling |
 | Vazirmatn | v33.003 | OFL-1.1 | https://github.com/rastikerdar/vazirmatn |
 | flag-icons | 7.3.2 | MIT | https://github.com/lipis/flag-icons |
 | Three.js | r128 | MIT | https://github.com/mrdoob/three.js |
 
-نسخه‌ها در URLهای CDN مشخص‌اند، اما در این مرحله فایل‌ها داخل مخزن vendoring نشده‌اند و SRI برای همهٔ منابع تنظیم نشده است. بنابراین در صورت اختلال یا دست‌کاری CDN، بخشی از رابط ممکن است ناقص یا ناامن شود. مرحلهٔ سخت‌سازی بعدی باید شامل ثبت checksum/SRI معتبر یا میزبانی داخلی نسخه‌های تأییدشده باشد.
+نسخه‌ها در URLهای CDN مشخص‌اند؛ Tailwind نیز از URL بدون نسخه به `3.4.17` پین شد. فایل‌ها هنوز داخل مخزن vendoring نشده‌اند و SRI برای همهٔ منابع تنظیم نشده است. بنابراین در صورت اختلال یا دست‌کاری CDN، بخشی از رابط ممکن است ناقص یا ناامن شود. مرحلهٔ سخت‌سازی بعدی باید شامل ثبت checksum/SRI معتبر یا میزبانی داخلی نسخه‌های تأییدشده باشد.
 
 ## منبع دادهٔ پروکسی عمومی
 
