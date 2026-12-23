@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       worker_url:
-        description: HTTPS URL of the deployed Cloudflare Worker (custom domains require CLOUDFLARE_ALLOWED_HOST repository variable)
+        description: HTTPS URL of the deployed Cloudflare Worker; hostname must match CLOUDFLARE_ALLOWED_HOST repository variable
         required: true
         type: string
 
