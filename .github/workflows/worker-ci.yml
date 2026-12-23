@@ -30,8 +30,8 @@ jobs:
           cp tests/asset-mirror-check.mjs /tmp/asset-mirror-check.mjs
           cd /tmp/eskimi-upstream
           node /tmp/asset-mirror-check.mjs
-      - name: Calculate CDN integrity hashes
-        run: node scripts/calculate-cdn-integrity.mjs
+      - name: Verify CDN integrity and SRI tags
+        run: node scripts/verify-cdn-integrity.mjs
       - name: Calculate Worker checksum
         run: sha256sum worker.js
       - name: Verify Worker checksum
