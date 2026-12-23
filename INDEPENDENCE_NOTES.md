@@ -1,19 +1,10 @@
-# ESKIMI Panel — asset independence
+# ESKIMI Panel — asset independence and security
 
-This repository is the deployment source for the ESKIMI Cloudflare Worker.
-
-## Runtime asset mirroring
-
-The workflow `.github/workflows/mirror-eskimi-assets.yml` copies the data files and proxy lists maintained in the owner's legacy `Salehhfhc/eskimi` repository into this repository once per day (or on manual dispatch). The Worker now resolves these assets from this repository rather than the legacy repository.
-
-After merging this change, run **Actions → Mirror ESKIMI runtime assets → Run workflow** once. The workflow needs the repository Actions setting to allow GitHub Actions to create and approve pull requests? No: it needs **Settings → Actions → General → Workflow permissions → Read and write permissions**.
-
-## Dependencies not silently removed
-
-- Public-proxy country data from `aradava/proxy-atlas` remains an optional external source. Its repository does not show a clear reuse license in the inspected README, so this change does not republish its data without permission. The Worker has its existing fallback behavior.
-- UI libraries, Tailwind CDN, Vazirmatn font, and flag-icons remain third-party CDN assets. Removing these safely requires bundling and regression-testing the dashboard UI; they are not the old ESKIMI repository dependency.
-- Cloudflare bindings (D1, Durable Objects, Sockets, WebSocketPair) remain required by the Worker.
-
-## Safety
-
-No Cloudflare secrets or passwords are added to this repository. Do not put credentials in source files or public Git history.
+- Legacy ESKIMI data URLs in Worker point to this repository.
+- The source-download URL points to `worker.js` (not the old `_worker.js` path).
+- A daily/manual workflow mirrors selected runtime files from the owner’s legacy repository.
+- The hard-coded loader password was removed. Protected panel routes now require Cloudflare secret `LOADER_PASSWORD` (minimum 16 characters); if absent/too short they fail closed with HTTP 503.
+- Set it using `npx wrangler secret put LOADER_PASSWORD` or Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets. Never commit the value.
+- `aradava/proxy-atlas` remains an external source because the inspected repository did not establish a clear redistribution license.
+- Third-party UI CDNs remain; replacing them needs a separate bundling and browser regression pass.
+- Cloudflare D1, Durable Objects, Sockets, and WebSocket features still need real deployment bindings and integration tests.
