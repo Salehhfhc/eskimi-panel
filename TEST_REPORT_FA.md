@@ -3,12 +3,12 @@
 ## نتیجهٔ آخرین اعتبارسنجی
 
 آخرین اجرای کامل موفق:
-- [Worker validation – run 51376142781](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51376142781)
-- [Vendor pinned Tailwind runtime – run 51376126783](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51376126783)
+- [Worker validation – run 51377171486](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51377171486)
+- [Vendor pinned Tailwind runtime – run 51377156283](https://github.com/Salehhfhc/eskimi-panel/actions/runs/51377156283)
 
 موارد موفق در Worker CI:
 - `node --check worker.js` — Syntax معتبر.
-- `node --test tests/smoke-test.mjs` — **۲۰ تست از ۲۰ تست موفق**.
+- `node --test tests/smoke-test.mjs` — **۲۱ تست از ۲۱ تست موفق**.
 - Clone مخزن قدیمی و اعتبارسنجی ساختار واقعی داده‌ها.
 - بررسی ۳۷ ورودی JSON در `vip-list` و وجود فایل‌های متناظر در `proxy_vip/`.
 - بررسی پوشه‌های `proxy/` و `proxy_vip/` و فایل‌های ضروری.
@@ -31,6 +31,7 @@ Workflow مستقل Tailwind نیز فایل نسخهٔ 3.4.17 را از منب�
 - مسیر تنظیمات گروهی اجازهٔ خواندن یا بازنویسی `cf_token`، `cf_token_enc` و `panel_password` را نمی‌دهد.
 - ورودی‌های نامطمئن مانند نام کاربر، نام پروکسی، دادهٔ Placement، نسخهٔ upstream و پیام خطا پیش از درج در HTML escape می‌شوند.
 - به‌روزرسانی خودکار Worker، Bindingهای D1 و Durable Object، تنظیمات runtime، placement، compatibility flags، assets و Secretهای شناخته‌شدهٔ `LOADER_PASSWORD`، `CF_TOKEN_ENCRYPTION_KEY` و `PROXY_SECRET` را حفظ می‌کند. اگر خواندن تنظیمات قبلی ناموفق باشد، redeploy متوقف می‌شود تا پیکربندی ناخواسته حذف نشود.
+- به‌روزرسانی Placement در Pages نیز Bindingهای D1، Durable Object، KV، R2، Services، Queues و Analytics Engine را حفظ می‌کند.
 
 ## چرخش IP و سازگاری قابلیت‌ها
 
@@ -61,8 +62,8 @@ Workflow مستقل Tailwind نیز فایل نسخهٔ 3.4.17 را از منب�
 ## آزمون محیط واقعی Cloudflare
 
 - مسیر عمومی `/_eskimi/health` یک `SELECT 1` روی D1 اجرا می‌کند و فقط وضعیت عمومی `ok/d1` را برمی‌گرداند؛ جزئیات خطا افشا نمی‌شود. مسیر `/healthz` برای Telegram WebProxy محفوظ مانده است.
-- Workflow دستی `Cloudflare live smoke test` وضعیت D1 و قفل Loader را بررسی می‌کند. در صورت تنظیم Secret اختیاری `CLOUDFLARE_LOADER_PASSWORD`، Playwright ورود Loader و بارگذاری منابع JS/CSS با SRI را نیز بررسی می‌کند؛ هیچ تنظیم یا داده‌ای را تغییر نمی‌دهد.
-- این Workflow هنوز روی Worker واقعی اجرا نشده است؛ URL Worker و در صورت نیاز Secret اختیاری GitHub Actions باید در محیط انتشار تنظیم شوند.
+- Workflow دستی `Cloudflare live smoke test` فقط درخواست GET می‌فرستد و مسیر health و قفل Loader را بررسی می‌کند؛ هیچ Worker، D1، Secret یا تنظیمی را تغییر نمی‌دهد.
+- این Workflow هنوز روی Worker واقعی اجرا نشده است.
 - موارد زیر فقط در حساب واقعی Cloudflare قابل تأییدند:
   - Binding و Schema واقعی D1.
   - Durable Objects و migrationهای XHTTP.
