@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isIP } from "node:net";
 
 const configured = process.env.CLOUDFLARE_WORKER_URL;
 assert.ok(configured, "Set CLOUDFLARE_WORKER_URL through the workflow_dispatch input.");
@@ -8,6 +9,10 @@ assert.equal(base.username, "", "Worker URL must not include credentials.");
 assert.equal(base.password, "", "Worker URL must not include credentials.");
 assert.equal(base.search, "", "Worker URL must not include query parameters.");
 assert.equal(base.hash, "", "Worker URL must not include a fragment.");
+
+assert.equal(isIP(base.hostname), 0, "Use a DNS hostname, not a literal IP address");
+assert.ok(!/^(?:localhost|.*\.(?:local|internal))$/i.test(base.hostname), "Local and internal hostnames are not allowed");
+assert.ok(base.hostname.includes("."), "Use a fully qualified Worker hostname");
 
 const healthUrl = new URL("/_eskimi/health", base);
 const health = await fetch(healthUrl, { redirect: "manual", signal: AbortSignal.timeout(15000) });
