@@ -106,9 +106,9 @@ test("private API handler keeps panel-session authorization before sensitive rou
   const sensitiveRoute = source.indexOf('if(e.pathname==="/api/auto-update-setup"');
   assert.ok(authGuard >= 0, "API authorization guard must exist");
   assert.ok(sensitiveRoute > authGuard, "sensitive API routes must be declared after authorization guard");
-  assert.match(source, /async verifyApiAuth\\(t,e\\).*eskimiVerifySignedSession/);
+  assert.match(source, /async verifyApiAuth\(t,e\).*eskimiVerifySignedSession/);
   assert.match(source, /panel_session=.*HttpOnly; Secure; SameSite=Lax/);
-  assert.match(source, /Max-Age=\\"\+\\$n/);
+  assert.ok(source.includes('Max-Age="+$n'));
 });
 
 test("configured IP rotation interval is deterministic within a time bucket and balanced across families", async () => {
