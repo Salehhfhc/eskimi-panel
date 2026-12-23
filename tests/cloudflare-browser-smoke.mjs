@@ -42,6 +42,7 @@ try {
   });
 
   await page.goto(new URL("/panel", base).href, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(new URL(page.url()).origin, base.origin, "Panel navigation must remain on the approved origin before sending the Loader password");
   const loaderForm = page.locator('form[action="/loader-unlock"]');
   await loaderForm.waitFor({ state: "visible", timeout: 15000 });
 
