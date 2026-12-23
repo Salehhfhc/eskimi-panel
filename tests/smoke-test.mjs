@@ -544,3 +544,73 @@ test("Pages placement patch preserves existing D1 and Durable Object bindings", 
   const actual = JSON.parse(JSON.stringify(result.deployment_configs.production));
   assert.deepEqual(actual, { ...production, placement });
 });
+
+
+test("Pages placement patches preserve all existing binding and runtime config families", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("buildPagesPatchBody(");
+  const end = source.indexOf(",async patchPagesProjectConfig", start);
+  assert.ok(start >= 0 && end > start, "Pages config builder must exist");
+  const method = source.slice(start, end);
+  const { buildPagesPatchBody } = vm.runInNewContext(
+    `const ln = (flags) => Array.isArray(flags) ? flags : ["nodejs_compat"]; const api = {${method}}; ({ buildPagesPatchBody: api.buildPagesPatchBody })`
+  );
+  const production = {
+    compatibility_date: "2025-11-01",
+    compatibility_flags: ["nodejs_compat", "streams_enable_constructors"],
+    d1_databases: [{ binding: "DB", database_id: "d1-id" }],
+    durable_object_namespaces: [{ binding: "SESSIONS", namespace_id: "do-id" }],
+    kv_namespaces: [{ binding: "CACHE", id: "kv-id" }],
+    r2_buckets: [{ binding: "BUCKET", bucket_name: "assets" }],
+    services: [{ binding: "API", service: "api-worker" }],
+    queues: [{ binding: "QUEUE", queue: "jobs" }],
+    analytics_engine_datasets: [{ binding: "ANALYTICS", dataset: "usage" }],
+    hyperdrive: [{ binding: "HYPERDRIVE", id: "hyper-id" }],
+    vectorize: [{ binding: "VECTOR", index_name: "index" }],
+    ai: [{ binding: "AI", scope: "account" }],
+    dispatch_namespaces: [{ binding: "DISPATCH", namespace: "dispatch" }],
+    send_email: [{ name: "EMAIL" }],
+    mtls_certificates: [{ binding: "MTLS", certificate_id: "cert" }],
+    logfwdr: [{ name: "LOG" }],
+    pipelines: [{ binding: "PIPELINE", pipeline: "events" }],
+    assets: { directory: "./public" },
+    limits: { cpu_ms: 100 },
+    observability: { enabled: true },
+    vars: { FEATURE_FLAG: "on" },
+    env_vars: { ENV_FLAG: "on" },
+    containers: [{ class_name: "Container" }],
+    cache_options: { enabled: true },
+    usage_model: "unbound",
+    tags: ["production"],
+    tail_consumers: [{ service: "logs" }],
+    placement: { mode: "smart" }
+  };
+  const existing = { production };
+  const target = { mode: "targeted", target: [{ region: "weur" }] };
+  const patch = buildPagesPatchBody(existing, target).deployment_configs.production;
+  for (const key of Object.keys(production)) {
+    if (key === "placement") continue;
+    assert.equal(JSON.stringify(patch[key]), JSON.stringify(production[key]), `Pages patch must preserve ${key}`);
+  }
+  assert.equal(JSON.stringify(patch.placement), JSON.stringify(target));
+  const unchanged = buildPagesPatchBody(existing, null).deployment_configs.production;
+  assert.equal(JSON.stringify(unchanged.placement), JSON.stringify(production.placement));
+  const cleared = buildPagesPatchBody(existing, {}).deployment_configs.production;
+  assert.equal(JSON.stringify(cleared.placement), "{}");
+});
+
+test("Worker placement and XHTTP redeploys preserve settings and fail closed on unreadable metadata", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const placementStart = source.indexOf('if(e.pathname==="/api/update-placement"');
+  const xhttpStart = source.indexOf('if(e.pathname==="/api/xhttp-do/setup"');
+  const nextRoute = source.indexOf('if(e.pathname==="/api/placement-status"', xhttpStart);
+  assert.ok(placementStart >= 0 && xhttpStart > placementStart && nextRoute > xhttpStart);
+  const placementRoute = source.slice(placementStart, xhttpStart);
+  const xhttpRoute = source.slice(xhttpStart, nextRoute);
+  assert.ok(placementRoute.includes("createWorkerUploadMetadata("));
+  assert.ok(placementRoute.includes("Refusing Worker placement update because existing settings could not be read."));
+  assert.ok(xhttpRoute.includes("createWorkerUploadMetadata("));
+  assert.ok(xhttpRoute.includes("Refusing XHTTP setup because existing Worker settings could not be read."));
+  assert.ok(!placementRoute.includes('compatibility_date:"2026-07-10"'));
+  assert.ok(!xhttpRoute.includes('compatibility_date:"2026-07-10"'));
+});
