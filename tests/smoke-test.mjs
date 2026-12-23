@@ -470,3 +470,15 @@ test("pinned CDN assets have matching SRI tags wherever CORS permits", async () 
     }
   }
 });
+
+
+test("live Cloudflare smoke workflow requires an explicit HTTPS Worker URL", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/cloudflare-smoke.yml", import.meta.url), "utf8");
+  const script = await readFile(new URL("./cloudflare-smoke.mjs", import.meta.url), "utf8");
+  assert.ok(workflow.includes("workflow_dispatch"));
+  assert.ok(workflow.includes("CLOUDFLARE_WORKER_URL"));
+  assert.ok(workflow.includes("node tests/cloudflare-smoke.mjs"));
+  assert.ok(script.includes('base.protocol, "https:"'));
+  assert.ok(script.includes('healthBody.ok, true'));
+  assert.ok(script.includes('panelHtml.includes("loader-unlock")'));
+});
