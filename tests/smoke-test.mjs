@@ -743,3 +743,23 @@ test("Loader login rate-limits repeated failures per client IP", async () => {
   }), env, ctx);
   assert.equal(otherIp.status, 302, "rate limit must be isolated by client IP");
 });
+
+
+test("Loader password comparison uses constant-time SHA-256 digest comparison", async () => {
+  const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+  const start = source.indexOf("async function eskimiConstantTimeEqual(");
+  const end = source.indexOf("async function Yn(", start);
+  assert.ok(start >= 0 && end > start, "constant-time comparison helper must exist");
+  const helper = source.slice(start, end);
+  const { eskimiConstantTimeEqual } = vm.runInNewContext(
+    helper + ";({ eskimiConstantTimeEqual })",
+    { crypto: webcrypto, TextEncoder }
+  );
+  assert.equal(await eskimiConstantTimeEqual("correct horse battery", "correct horse battery"), true);
+  assert.equal(await eskimiConstantTimeEqual("correct horse battery", "wrong password"), false);
+  assert.equal(await eskimiConstantTimeEqual("", "wrong password"), false);
+
+  const loaderGuard = source.slice(source.indexOf('if(e.pathname==="/loader-unlock")'), source.indexOf("const ce=new Map"));
+  assert.ok(loaderGuard.includes("await eskimiConstantTimeEqual(s,env.LOADER_PASSWORD)"));
+  assert.ok(!loaderGuard.includes("s===env.LOADER_PASSWORD"));
+});
