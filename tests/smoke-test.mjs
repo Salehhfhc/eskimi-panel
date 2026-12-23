@@ -175,7 +175,7 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
   assert.ok(start >= 0 && end > start, "session signing and verification helpers must exist");
   const helpers = source.slice(start, end);
   const secret = "test-loader-password-2026";
-  const { Zr, Br } = vm.runInNewContext(`${helpers};({ Zr, Br })`, {
+  const { Zr, eskimiVerifyLoaderSession } = vm.runInNewContext(`${helpers};({ Zr, eskimiVerifyLoaderSession })`, {
     crypto: webcrypto,
     Ne: new TextEncoder(),
     $n: 2592e3,
@@ -187,8 +187,8 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
   });
   const token = await Zr(secret);
   assert.match(token, /^\\d+\\.[a-f0-9]{32}\\.[a-f0-9]{64}$/);
-  assert.equal(await Br(token, secret), true);
-  assert.equal(await Br(token, "different-loader-password"), false);
+  assert.equal(await eskimiVerifyLoaderSession(token, secret), true);
+  assert.equal(await eskimiVerifyLoaderSession(token, "different-loader-password"), false);
 
   const [expiry, nonce] = token.split(".");
   const expiredPayload = `${Math.floor(Date.now() / 1000) - 1}.${nonce}`;
@@ -201,6 +201,6 @@ test("loader sessions use signed, random, expiring HMAC tokens", async () => {
   );
   const signature = await webcrypto.subtle.sign("HMAC", key, new TextEncoder().encode(expiredPayload));
   const signatureHex = Array.from(new Uint8Array(signature)).map(x => x.toString(16).padStart(2, "0")).join("");
-  assert.equal(await Br(`${expiredPayload}.${signatureHex}`, secret), false, "expired but correctly signed sessions must be rejected");
+  assert.equal(await eskimiVerifyLoaderSession(`${expiredPayload}.${signatureHex}`, secret), false, "expired but correctly signed sessions must be rejected");
   assert.ok(Number(expiry) > Math.floor(Date.now() / 1000));
 });
