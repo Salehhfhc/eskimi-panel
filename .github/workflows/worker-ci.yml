@@ -24,6 +24,12 @@ jobs:
         run: node --check worker.js
       - name: Unit smoke tests
         run: node --test tests/smoke-test.mjs
+      - name: Validate upstream runtime asset structure
+        run: |
+          git clone --depth 1 https://github.com/Salehhfhc/eskimi.git /tmp/eskimi-upstream
+          cp tests/asset-mirror-check.mjs /tmp/asset-mirror-check.mjs
+          cd /tmp/eskimi-upstream
+          node /tmp/asset-mirror-check.mjs
       - name: Calculate Worker checksum
         run: sha256sum worker.js
       - name: Verify Worker checksum
