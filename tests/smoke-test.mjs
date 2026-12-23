@@ -59,14 +59,14 @@ test("loader secret protects panel and validates a session cookie", async () => 
     headers: { Cookie: `eskimi_loader=${tamperedValue}` }
   }), env, ctx);
   assert.equal(tampered.status, 200);
-  assert.match(await tampered.text(), /loader-unlock/, "tampered session signatures must be rejected and shown the lock screen");
+  assert.match(await tampered.text(), /class="box"/, "tampered session signatures must be rejected and shown the lock screen");
 
   const unlocked = await worker.fetch(new Request("https://example.test/panel", {
     headers: { Cookie: cookie.split(";")[0] }
   }), env, ctx);
   assert.notEqual(unlocked.status, 401);
   assert.notEqual(unlocked.status, 503);
-  assert.doesNotMatch(await unlocked.text(), /action="\\/loader-unlock"/, "a valid signed session must pass the loader gate");
+  assert.doesNotMatch(await unlocked.text(), /class="box"/, "a valid signed session must pass the loader gate");
 });
 
 test("auto-update and source download use the new worker.js filename", async () => {
