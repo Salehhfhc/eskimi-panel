@@ -3,7 +3,8 @@ name: Worker validation
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, independence/mirror-eskimi-assets]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
       - name: Compress obfuscated Worker
         run: |
           node --input-type=module <<'NODE'
-          import { readFile, writeFile } from 'node:fs/promises';
+          import { readFile } from 'node:fs/promises';
           import { gzipSync, brotliCompressSync, gunzipSync, brotliDecompressSync, constants } from 'node:zlib';
           const input = await readFile('dist/worker.obfuscated.js');
           const gzip = gzipSync(input, { level: 9 });
@@ -72,12 +73,13 @@ jobs:
           console.log(`Gzip: ${gzip.length} bytes (${pct(gzip.length)}% smaller)`);
           console.log(`Brotli: ${brotli.length} bytes (${pct(brotli.length)}% smaller)`);
           NODE
-      - name: Upload minified and compressed Worker artifacts
+      - name: Upload Worker build artifacts
         uses: actions/upload-artifact@65462800FD760344B1A7B4382951275A0ABB4808
         with:
-          name: eskimi-panel-worker-minified-compressed
+          name: eskimi-panel-worker-build
           path: |
             dist/worker.obfuscated.js
+            dist/worker.min.js
           if-no-files-found: error
       - name: Calculate Worker checksum
         run: sha256sum worker.js
