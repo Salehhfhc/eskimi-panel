@@ -46,9 +46,15 @@ jobs:
           echo "Minified bytes: $(wc -c < dist/worker.min.js)"
       - name: Obfuscate minified Worker
         run: |
-          npx --yes javascript-obfuscator@4.1.1 dist/worker.min.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening true --control-flow-flattening-threshold 0.12 --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding rc4 --string-array-threshold 0.65 --string-array-wrappers-count 2 --string-array-wrappers-type function --string-array-wrappers-chained-calls true --split-strings true --split-strings-chunk-length 8 --numbers-to-expressions true --transform-object-keys false --unicode-escape-sequence false --self-defending false
+          npx --yes javascript-obfuscator@4.1.1 dist/worker.min.js --output dist/worker.obfuscated.js --target browser-no-eval --compact true --simplify true --control-flow-flattening false --dead-code-injection false --identifier-names-generator hexadecimal --rename-globals false --string-array true --string-array-encoding base64 --string-array-threshold 0.2 --string-array-wrappers-count 1 --string-array-wrappers-type function --string-array-wrappers-chained-calls false --split-strings false --numbers-to-expressions false --transform-object-keys false --unicode-escape-sequence false --self-defending false
           node --check dist/worker.obfuscated.js
           test -s dist/worker.obfuscated.js
+          MINIFIED_BYTES=$(wc -c < dist/worker.min.js)
+          OBFUSCATED_BYTES=$(wc -c < dist/worker.obfuscated.js)
+          MAX_BYTES=$((MINIFIED_BYTES * 16 / 10))
+          echo "Minified bytes: $MINIFIED_BYTES"
+          echo "Obfuscated bytes: $OBFUSCATED_BYTES"
+          test "$OBFUSCATED_BYTES" -le "$MAX_BYTES" || { echo "Obfuscation expanded the Worker beyond the 1.6x size budget"; exit 1; }
       - name: Compress obfuscated Worker
         run: |
           node --input-type=module <<'NODE'
@@ -59,8 +65,6 @@ jobs:
           const brotli = brotliCompressSync(input, {
             params: { [constants.BROTLI_PARAM_QUALITY]: 8 }
           });
-          await writeFile('dist/worker.obfuscated.js.gz', gzip);
-          await writeFile('dist/worker.obfuscated.js.br', brotli);
           if (!gunzipSync(gzip).equals(input)) throw new Error('Gzip round-trip failed');
           if (!brotliDecompressSync(brotli).equals(input)) throw new Error('Brotli round-trip failed');
           const pct = n => ((1 - n / input.length) * 100).toFixed(1);
@@ -73,10 +77,7 @@ jobs:
         with:
           name: eskimi-panel-worker-minified-compressed
           path: |
-            dist/worker.min.js
             dist/worker.obfuscated.js
-            dist/worker.obfuscated.js.gz
-            dist/worker.obfuscated.js.br
           if-no-files-found: error
       - name: Calculate Worker checksum
         run: sha256sum worker.js
